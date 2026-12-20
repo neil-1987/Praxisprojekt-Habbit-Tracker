@@ -1,72 +1,59 @@
-# Privacy Record — what this product does with personal data
+# Datenschutz-Übersicht – was dieses Produkt mit personenbezogenen Daten macht
 
-> The honest overview of which personal data this product processes, why, and for how long.
+> Die ehrliche Übersicht, welche personenbezogenen Daten dieses Produkt verarbeitet, warum und wie lange.
 >
-> - Created and kept current by `/dsgvo`, one entry per processing purpose.
-> - Grows with the product: when a feature changes what is stored, its entry changes too.
-> - **Altitude:** purposes, legal bases, retention, and who else sees the data. Field-level detail lives in `docs/data-model.md` and the feature designs.
+> - Erstellt und aktuell gehalten von `/dsgvo`, ein Eintrag pro Verarbeitungszweck.
+> - Wächst mit dem Produkt: Ändert ein Feature, was gespeichert wird, ändert sich auch sein Eintrag.
+> - **Flughöhe:** Zwecke, Rechtsgrundlagen, Speicherdauer und wer die Daten noch sieht. Details auf Feldebene stehen in `docs/data-model.md` und den Feature-Designs.
 >
-> This maps closely onto the record of processing activities (*Verarbeitungsverzeichnis*, Art. 30 GDPR; Art. 12 Swiss DSG) — but it is an engineering document, not a legal filing. A lawyer or your data protection officer / advisor has the final word on whether it is complete for your situation.
+> Das entspricht weitgehend dem Verzeichnis von Verarbeitungstätigkeiten (Art. 30 DSGVO), ist aber ein technisches Dokument und keine rechtliche Einreichung. Ob es für deine Situation vollständig ist, entscheidet ein Anwalt oder ein Datenschutzbeauftragter.
 
-**Applicable law:** _GDPR (EU/DE) · DSG (CH) · both — from `.ai-eng-kit` → `law`; the rules are in `docs/law/`_
-**Data protection stance:** _lean | standard | strict — set in `docs/PRD.md` → Constraints_
-**Controller (Verantwortlicher):** _your company / your name and address — the legal entity behind the product_
-**Last reviewed:** _YYYY-MM-DD_
+**Geltendes Recht:** DSGVO (EU/DE), Regeln in `docs/law/gdpr.md`
+**Datenschutz-Aufwand:** lean (`docs/PRD.md` → Rahmenbedingungen)
+**Verantwortlicher:** offen, siehe Offene Punkte (Praxisprojekt einer Einzelperson, keine echten Nutzer, kein Deployment)
+**Zuletzt geprüft:** 2026-12-20 (`/dsgvo PROJ-1`)
 
 ---
 
-## Processing activities
+## Verarbeitungstätigkeiten
 
-_One row per purpose, not per table. "Run user accounts" is a purpose; "the profiles table" is not._
+| Zweck | Daten | Wessen | Rechtsgrundlage | Speicherdauer | Beteiligte Auftragsverarbeiter |
+|-------|-------|--------|-----------------|---------------|--------------------------------|
+| Benutzerkonten betreiben (Registrierung, Anmeldung, Sitzung) – PROJ-1 | E-Mail-Adresse, Passwort-Hash, Anmeldezeitpunkte, IP-Adressen im Auth-Protokoll von Supabase | registrierte Nutzer | Art. 6 Abs. 1 lit. b DSGVO (Vertrag: ohne Konto keine Nutzung) | bis zur Kontolöschung. Die Löschung erfolgt sofort und vollständig. Das Auth-Protokoll von Supabase: siehe Offene Punkte | Supabase |
+| Missbrauchsschutz (Login- und Registrierungsbremse) – PROJ-1 | E-Mail-Adresse (fehlgeschlagene Versuche), IP-Adresse bzw. Kennung der Verbindung (Registrierungen) | Personen, die sich anmelden oder registrieren | Art. 6 Abs. 1 lit. f DSGVO (berechtigtes Interesse: Schutz der Konten vor Passwort-Raten und Massenregistrierung) | nur so lange wie das Sperrfenster, höchstens 24 Stunden | Supabase |
 
-| Purpose | Data | Whose | Why it is lawful | Retention | Processors involved |
-|---------|------|-------|------------------|-----------|---------------------|
-| _Run user accounts_ | _Email, password hash, display name_ | _Registered users_ | _GDPR: Art. 6(1)(b) contract · DSG: expected purpose, no justification needed_ | _Until account deletion_ | _Supabase (EU)_ |
-| _..._ | _..._ | _..._ | _..._ | _..._ | _..._ |
+## Besondere Kategorien (Art. 9 DSGVO)
 
-## Sensitive data
+- keine. Gewohnheiten sind frei benennbar. Ein Nutzer *könnte* gesundheitsbezogene Gewohnheiten eintragen („Tabletten nehmen“). Das wird bei PROJ-3 betrachtet.
 
-_Health, biometrics, genetics, ethnicity, political opinion, religion, trade union membership, sex life or orientation, criminal matters — and, under the Swiss DSG, social-assistance measures and administrative proceedings (Art. 9 GDPR · Art. 5 lit. c DSG). These carry much stricter rules — usually explicit consent. List them separately so nobody overlooks them, or write "none"._
+## Auftragsverarbeiter
 
-- _none_
+| Dienst | Was er verarbeitet | Region | AVV unterzeichnet | Außerhalb der angemessenen Länder? |
+|--------|--------------------|--------|-------------------|------------------------------------|
+| Supabase (Datenbank, Auth) | alle Anwendungsdaten, Konten, Auth-Protokoll | **nicht bestimmt**, geplant war eu-central-1 (Frankfurt), bitte unter Project Settings → General prüfen | ☐ (Organization Settings → Legal Documents) | US-Unternehmen, Hosting in der EU |
 
-## Processors (Auftragsverarbeiter · Auftragsbearbeiter)
+Hosting der App: keins, sie läuft nur lokal. Fehler-Tracking und Analyse: keine.
 
-_Every external service that touches personal data on your behalf (Art. 28 GDPR · Art. 9 DSG). Each needs a data processing agreement (AVV / DPA) — normally a checkbox or a downloadable document in the provider's dashboard. Under the DSG the countries you export to also have to be named in the privacy policy._
+## Betroffenenrechte – wie sie erfüllt werden
 
-| Service | What it processes | Region | DPA signed | Outside the adequate countries? |
-|---------|-------------------|--------|------------------|----------------|
-| _Supabase_ | _All application data_ | _eu-central-1 (Frankfurt)_ | _☐_ | _US company, EU hosting_ |
-| _Vercel_ | _Requests, logs_ | _..._ | _☐_ | _..._ |
-| _Sentry_ | _Error reports (scrubbed)_ | _..._ | _☐_ | _..._ |
+| Recht | DSGVO | So erfüllt es dieses Produkt |
+|-------|-------|------------------------------|
+| Auskunft / Kopie | Art. 15 | manuell auf Anfrage an den Verantwortlichen. Ein Export in der App ist nicht geplant. |
+| Berichtigung | Art. 16 | Wohnort in den Einstellungen (PROJ-2). Gewohnheiten sind in der App bearbeitbar (PROJ-3). Die E-Mail-Adresse wird manuell auf Anfrage geändert. |
+| Löschung | Art. 17 | „Konto löschen“ in den Einstellungen löscht sofort Konto, Profil, Gewohnheiten und Erledigungen (PROJ-1) |
+| Datenübertragbarkeit | Art. 20 | manuell auf Anfrage (JSON-Export durch den Verantwortlichen) |
+| Widerspruch | Art. 21 | gegen den Missbrauchsschutz: manuell auf Anfrage. Die Daten verfallen ohnehin nach höchstens 24 Stunden. |
 
-## Data subject rights — how they are served
+> Frist: **ein Kalendermonat** (Art. 12 Abs. 3 DSGVO), verlängerbar um zwei Monate bei komplexen Fällen, wenn die Person im ersten Monat informiert wird.
 
-_Which part of the app actually delivers each right. "By email, manually" is a valid answer for a small product; leaving it blank is not._
+## Offene Punkte
 
-| Right | GDPR | DSG | How this product delivers it |
-|-------|------|-----|------------------------------|
-| Access / copy | Art. 15 | Art. 25 | _..._ |
-| Rectification | Art. 16 | Art. 32 | _..._ |
-| Erasure | Art. 17 | Art. 32 / Art. 6 Abs. 4 | _..._ |
-| Portability | Art. 20 | Art. 28 (narrower) | _..._ |
-| Objection | Art. 21 | Art. 30 Abs. 2 | _..._ |
+- [ ] Region des Supabase-Projekts im Dashboard prüfen (Project Settings → General) und hier eintragen
+- [ ] Verantwortlichen benennen (Name und Kontakt), sobald echte Personen die App nutzen
+- [ ] Speicherdauer des Auth-Protokolls von Supabase (IP-Adressen, Anmeldezeitpunkte) klären, auch für bereits gelöschte Konten
+- [ ] AVV mit Supabase abschließen, bevor echte Personendaten verarbeitet werden
+- [ ] Vor einer Veröffentlichung: vollständige Datenschutzerklärung (Anwalt oder seriöser Generator) und Impressum, falls kommerziell
 
-> Deadline: **one calendar month** under the GDPR (Art. 12(3), extendable by two for complex cases if the person is told within the first), **30 days** under the DSG (Art. 25 Abs. 7).
+## Für einen Anwalt / Datenschutzbeauftragten
 
-## Open points
-
-_What is still unresolved, and who resolves it. `/dsgvo` adds items here; they leave when they are actually done._
-
-- [ ] _e.g. AVV with Sentry not yet signed_
-- [ ] _e.g. Retention period for uploaded files never decided_
-
-## For a lawyer / data protection officer or advisor
-
-_Questions that need a human. Keep the context with each question so it can be asked without re-explaining the product._
-
-- _e.g. Our free tier keeps analytics data for 24 months on legitimate interest — is that defensible for a B2C product with no login requirement?_
-
----
-
-_Run `/dsgvo` to create the first version of this record, and again whenever a feature changes what personal data the product holds._
+- Die App ist ein Praxisprojekt ohne echte Nutzer und ohne Deployment. Falls sie veröffentlicht wird: Reicht ein kurzer Datenschutzhinweis mit Verweis auf Supabase als Auftragsverarbeiter (US-Unternehmen, Hosting in Frankfurt, EU-US Data Privacy Framework), oder braucht es mehr?
