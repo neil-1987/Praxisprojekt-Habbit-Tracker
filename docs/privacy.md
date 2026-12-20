@@ -30,7 +30,7 @@
 
 | Dienst | Was er verarbeitet | Region | AVV unterzeichnet | Außerhalb der angemessenen Länder? |
 |--------|--------------------|--------|-------------------|------------------------------------|
-| Supabase (Datenbank, Auth) | alle Anwendungsdaten, Konten, Auth-Protokoll | **nicht bestimmt**, geplant war eu-central-1 (Frankfurt), bitte unter Project Settings → General prüfen | ☐ (Organization Settings → Legal Documents) | US-Unternehmen, Hosting in der EU |
+| Supabase (Datenbank, Auth) | alle Anwendungsdaten, Konten, Auth-Protokoll | eu-central-1 (Frankfurt), vom Nutzer im Dashboard bestätigt am 2026-12-20 | ☐ (Organization Settings → Legal Documents) | US-Unternehmen, Hosting in der EU |
 
 Hosting der App: keins, sie läuft nur lokal. Fehler-Tracking und Analyse: keine.
 
@@ -48,7 +48,6 @@ Hosting der App: keins, sie läuft nur lokal. Fehler-Tracking und Analyse: keine
 
 ## Offene Punkte
 
-- [ ] Region des Supabase-Projekts im Dashboard prüfen (Project Settings → General) und hier eintragen
 - [ ] Verantwortlichen benennen (Name und Kontakt), sobald echte Personen die App nutzen
 - [ ] Speicherdauer des Auth-Protokolls von Supabase (IP-Adressen, Anmeldezeitpunkte) klären, auch für bereits gelöschte Konten
 - [ ] AVV mit Supabase abschließen, bevor echte Personendaten verarbeitet werden

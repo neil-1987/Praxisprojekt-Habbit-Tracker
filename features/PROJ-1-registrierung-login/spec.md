@@ -75,7 +75,7 @@
 - Datenschutz: Verarbeitung und Rechtsgrundlagen in `docs/privacy.md`
 
 ## Offene Fragen
-- [ ] Liegt das Supabase-Projekt wirklich in eu-central-1 (Frankfurt)? Im Dashboard prüfen (Project Settings → General).
+- [x] Liegt das Supabase-Projekt wirklich in eu-central-1 (Frankfurt)? Ja, vom Nutzer im Dashboard bestätigt (2026-12-20).
 
 ## Entscheidungen
 
