@@ -17,7 +17,7 @@
 
 ## Ebene 2 — Datenzugriff
 
-- [ ] T6  Datenzugriff (`server-only`): Liste mit Erledigungstagen laden, anlegen, bearbeiten, löschen, Erledigung setzen (Zielzustand, idempotent), Datenbank-Fehler → `obergrenze_erreicht` / `nicht_gefunden` / `dienst_nicht_erreichbar`, samt Tests  · files: src/features/habits/habits.data.ts, src/features/habits/habits.data.test.ts  · → AC-1, AC-3, AC-6, AC-7, AC-11, EC-2, EC-3, EC-4, EC-5
+- [x] T6  Datenzugriff (`server-only`): Liste mit Erledigungstagen laden, anlegen, bearbeiten, löschen, Erledigung setzen (Zielzustand, idempotent), Datenbank-Fehler → `obergrenze_erreicht` / `nicht_gefunden` / `dienst_nicht_erreichbar`, samt Tests  · files: src/features/habits/habits.data.ts, src/features/habits/habits.data.test.ts  · → AC-1, AC-3, AC-6, AC-7, AC-11, EC-2, EC-3, EC-4, EC-5
 
 ## Ebene 3 — Server Actions
 
