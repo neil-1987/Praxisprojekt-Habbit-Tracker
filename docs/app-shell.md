@@ -1,64 +1,54 @@
-# App Shell & Navigation
+# App-Rahmen & Navigation
 
-> The app-wide map of **the frame every feature is shown inside** — navigation, layout regions, and the patterns each page repeats.
+> Die app-weite Übersicht über **den Rahmen, in dem jedes Feature angezeigt wird**: Navigation, Layout-Bereiche und die Muster, die jede Seite wiederholt.
 >
-> - Created by `/init` (the first holistic pass: top-level areas + layout).
-> - Refined by `/architecture` as each feature is designed.
-> - **Altitude:** structure, not styling. Which areas exist, where they live, who sees them, what every page shares. Colors, fonts, and component styling belong in `docs/design-system.md`; a single page's internals belong in that feature's `design.md`.
->
-> Without this map the shell grows by accretion — every feature adds a nav item and a header variant in its own `design.md`, and nobody owns the whole. Rebuilding it later is then expensive, because no acceptance criterion says what it is supposed to do.
+> - Erstellt von `/init` am 2026-12-20 (erster Gesamtentwurf: Bereiche und Layout).
+> - Verfeinert von `/architecture`, sobald ein Feature entworfen wird.
+> - **Flughöhe:** Struktur, nicht Gestaltung. Farben, Schrift und Komponenten-Stil stehen in `docs/design-system.md`, die Innenseite einer einzelnen Seite im `design.md` ihres Features.
 
-## Owning feature
+## Besitzendes Feature
 
-_The feature whose `spec.md` carries the shell's acceptance criteria (e.g. `PROJ-1 App Shell & Navigation`), or "none — shell is trivial" for a single-screen app. Changes to the shell are refined there, not invented per feature._
+Owner: **PROJ-3 (Gewohnheiten)**. PROJ-3 baut den Dashboard-Bildschirm, auf dem der Rahmen sitzt. Änderungen am Rahmen laufen über `/refine PROJ-3`.
 
-Owner: _PROJ-X — always a feature: the App Shell feature if one exists, otherwise the feature that builds the screen the frame sits on. Changes to the frame go through `/refine` on this feature._
+PROJ-1 wird zuerst gebaut und legt eine einfache geschützte Startseite mit Abmelden-Knopf als Platzhalter an. Daraus macht PROJ-3 das Dashboard mit der Kopfzeile.
 
-## Top-Level Areas
+## Bereiche
 
-_The places a user can navigate to. One row per nav entry — not one row per page._
+| Bereich | Was der Nutzer dort tut | Sichtbar für | Besitzendes Feature |
+|---------|-------------------------|--------------|---------------------|
+| Registrieren / Anmelden | Konto anlegen, einloggen | nur Abgemeldete | PROJ-1 |
+| Dashboard (Startseite nach Login) | heute offene Gewohnheiten, abhaken, Streak, Woche, Gewohnheiten verwalten, Wetterkarte | nur Angemeldete | PROJ-3 (Wetterkarte: PROJ-2) |
+| Einstellungen | Wohnort festlegen, Konto löschen | nur Angemeldete | PROJ-1 (Seite und „Konto löschen“), PROJ-2 (Wohnort) |
 
-| Area | What the user does there | Visible to | Owning feature |
-|------|--------------------------|------------|----------------|
-| _Dashboard_ | _Overview after login_ | _signed-in users_ | _PROJ-2_ |
-| _..._ | _..._ | _..._ | _..._ |
+## Layout-Bereiche
 
-## Layout Regions
+- **Seitenleiste:** keine
+- **Kopfzeile:** Logo (führt zum Dashboard), rechts „Einstellungen“ und „Abmelden“
+- **Inhalt:** mittig, schmale Spalte (ca. 720 px breit)
+- **Mobil:** wie Desktop, die Kopfzeile bleibt mit zwei Links. Ein Burger-Menü gibt es nicht.
 
-_The fixed frame. Name each region and what belongs in it._
+## Seitenmuster
 
-- **Sidebar:** _the top-level areas, logo at the top, account menu at the bottom_
-- **Header:** _page title, primary action for that page_
-- **Content:** _the feature's own UI_
-- **Mobile:** _how the sidebar behaves below `md` (burger / drawer / bottom bar)_
+- **Seitenkopf:** Titel, darunter ein kurzer Untertitel (z. B. Datum und „2 noch offen“), rechts die eine Hauptaktion
+- **Laden:** Platzhalter-Balken (`Skeleton`) an der Stelle der Karte, die lädt. Der Rest der Seite ist schon da.
+- **Leer:** Symbol, ein Satz, primärer Button
+- **Fehler:** Hinweisbox mit „Erneut versuchen“ in der betroffenen Karte. Ein Fehler in einer Karte (z. B. Wetter) lässt die anderen unberührt.
+- **Rückmeldung:** kurze Toast-Meldung unten, z. B. „Gewohnheit gelöscht“
 
-## Page Pattern
+## Zustände nach Anmeldung
 
-_What every page repeats, so features don't each invent their own. `/build` follows this instead of guessing._
+- **Abgemeldet:** nur Anmelden und Registrieren, ohne Kopfzeile. Jede andere Adresse leitet zur Anmeldung um.
+- **Angemeldet:** Kopfzeile, Dashboard und Einstellungen. Wer die Anmelde- oder Registrierungsseite aufruft, landet auf dem Dashboard.
+- **Rollen:** keine
 
-- **Page header:** _title, optional subtitle, primary action on the right_
-- **Loading state:** _skeleton / spinner, and where_
-- **Empty state:** _what an area with no data shows_
-- **Error state:** _how a failed load is presented_
-- **Toasts / feedback:** _where confirmations appear_
+## Rahmen-Komponenten
 
-## Auth States
+_Wird von `/architecture` ergänzt, sobald die Dateien feststehen._
 
-_The shell usually differs by who is looking. Say how._
-
-- **Signed out:** _which areas are reachable, what the shell shows_
-- **Signed in:** _..._
-- **Roles (if any):** _which areas each role sees_
-
-## Shell Components
-
-_The shared building blocks and where they live, so nothing gets rebuilt per feature._
-
-| Component | File | Purpose |
-|-----------|------|---------|
-| _AppSidebar_ | _`src/components/app-sidebar.tsx`_ | _top-level navigation_ |
-| _..._ | _..._ | _..._ |
+| Komponente | Datei | Zweck |
+|------------|-------|-------|
+| Kopfzeile | _festgelegt in PROJ-3 `design.md`_ | Logo, Einstellungen, Abmelden |
 
 ---
 
-_This is a living document. When `/architecture` designs a feature that adds a nav entry, a layout region, or a new page pattern, it updates this map first, so later features build against an accurate frame. Behavior changes to the shell go through `/refine` on the owning feature — never straight into a feature's `design.md`._
+_Dieses Dokument lebt weiter. Wenn `/architecture` ein Feature entwirft, das einen Bereich, eine Layout-Region oder ein neues Seitenmuster hinzufügt, aktualisiert es zuerst diese Übersicht. Verhaltensänderungen am Rahmen laufen über `/refine` auf dem besitzenden Feature._

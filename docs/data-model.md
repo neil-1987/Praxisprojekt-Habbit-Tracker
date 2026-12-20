@@ -1,38 +1,40 @@
-# Data Model
+# Datenmodell
 
-> The app-wide map of **what data this product stores and how it connects** — the shared blueprint every feature's tables conform to.
+> Die app-weite Übersicht, **welche Daten das Produkt speichert und wie sie zusammenhängen**: der gemeinsame Bauplan, an den sich die Tabellen aller Features halten.
 >
-> - Created by `/init` (the first holistic pass: entities + relationships).
-> - Refined by `/architecture` as each feature is designed.
-> - **Altitude:** entities, relationships, and ownership live here (product-level, anyone can read them). Column types, indexes, and exact foreign keys are decided per feature in that feature's `design.md` — not here.
+> - Erstellt von `/init` am 2026-12-20 (erster Gesamtentwurf: Entitäten und Beziehungen).
+> - Verfeinert von `/architecture`, sobald ein Feature entworfen wird.
+> - **Flughöhe:** Entitäten, Beziehungen und Besitz stehen hier. Spaltentypen, Indizes und genaue Fremdschlüssel werden pro Feature in dessen `design.md` festgelegt.
 
-## Entities
+## Entitäten
 
-_Each entity is a kind of thing the app stores (a real-world noun). List the ones you know so far with a one-line purpose and who owns or can see it. No column types — just the thing and what it's for._
+| Entität | Was sie darstellt | Gehört / sichtbar für |
+|---------|-------------------|-----------------------|
+| Konto (`auth.users`, von Supabase verwaltet) | E-Mail, Passwort, Login | nur der Nutzer selbst |
+| `profiles` | Ergänzung zum Konto, vor allem der Wohnort (Stadtname und Koordinaten für das Wetter) | nur der Nutzer selbst |
+| `habits` | eine tägliche Gewohnheit mit Name und Outdoor-Kennzeichen | nur der Nutzer, der sie angelegt hat |
+| `habit_completions` | „Gewohnheit X wurde an Tag Y erledigt“, höchstens ein Eintrag pro Gewohnheit und Tag | nur der Besitzer der Gewohnheit |
 
-| Entity | What it represents | Owned by / who can see it |
-|--------|--------------------|---------------------------|
-| _profiles_ | _A user's account profile_ | _the user themselves_ |
-| _..._ | _..._ | _..._ |
+Alle drei eigenen Tabellen haben Row Level Security: Jeder Nutzer liest und ändert nur seine eigenen Zeilen.
 
-## Relationships
+## Beziehungen
 
-_How the entities connect, in plain language. This is where coherence comes from — get the connections right once, up front._
+- Jedes Konto hat genau ein Profil. Es wird bei der Registrierung automatisch angelegt.
+- Ein Nutzer hat viele Gewohnheiten, und jede Gewohnheit gehört genau einem Nutzer.
+- Eine Gewohnheit hat viele Erledigungen, höchstens eine pro Tag.
+- **Streak und Wochenübersicht werden aus den Erledigungen berechnet**, nicht gespeichert.
+- **Das Wetter wird nicht gespeichert.** Es wird bei jedem Aufruf frisch von Open-Meteo geholt.
+- Wird ein Konto gelöscht, werden Profil, Gewohnheiten und Erledigungen mitgelöscht. Wird eine Gewohnheit gelöscht, werden ihre Erledigungen mitgelöscht.
 
-- _A profile has many ..._
-- _Each ... belongs to exactly one ..._
-- _A ... can have many ..._
-
-## Diagram (optional)
-
-_A simple text sketch of the model, filled in as it firms up._
+## Diagramm
 
 ```
-profiles
-  └─ owns many ...
-        └─ has many ...
+Konto (auth.users)
+  ├─ hat genau ein  profiles        (Wohnort)
+  └─ besitzt viele  habits          (Name, Outdoor)
+                      └─ hat viele  habit_completions  (ein Eintrag pro erledigtem Tag)
 ```
 
 ---
 
-_This is a living document. When `/architecture` designs a feature that introduces or changes an entity, it updates this map first, so later features build against an accurate picture. Run `/init` to create the first version from your feature map._
+_Dieses Dokument lebt weiter. Wenn `/architecture` ein Feature entwirft, das eine Entität einführt oder ändert, aktualisiert es zuerst diese Übersicht, damit spätere Features auf einem korrekten Bild aufbauen._

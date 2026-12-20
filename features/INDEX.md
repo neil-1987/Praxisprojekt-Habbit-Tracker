@@ -25,8 +25,11 @@
 
 | ID | Feature | Description | Status | Spec | Created |
 |----|---------|-------------|--------|------|---------|
+| PROJ-1 | Registrierung & Login | Nutzer registrieren sich per E-Mail und Passwort, melden sich an und ab, sehen nur angemeldet den geschützten Bereich und können ihr Konto löschen. | Roadmap | — | 2026-12-20 |
+| PROJ-2 | Wetter-Integration | Nutzer legen ihren Wohnort fest, sehen das aktuelle Wetter auf dem Dashboard und erhalten bei Regen oder Frost einen Hinweis zu offenen Outdoor-Gewohnheiten. | Roadmap | — | 2026-12-20 |
+| PROJ-3 | Gewohnheiten | Nutzer legen tägliche Gewohnheiten an, bearbeiten und löschen sie, haken sie für heute ab und sehen Streak und Wochenübersicht. | Roadmap | — | 2026-12-20 |
 
-**Build order:** _P0 (MVP): PROJ-1 → PROJ-2 · P1: PROJ-3 (needs PROJ-2) · P2: PROJ-4 (needs PROJ-2) — written by `/init`, kept current by `/refine`_
+**Build order:** P0 (MVP): PROJ-1 → PROJ-3 (needs PROJ-1) → PROJ-2 (needs PROJ-1, PROJ-3)
 
 <!-- Add features above this line -->
 
@@ -36,4 +39,4 @@
 
 - _v1.0.0 · 2026-01-31 · https://app.example.com · PROJ-1, PROJ-2_
 
-## Next Available ID: PROJ-1
+## Next Available ID: PROJ-4
