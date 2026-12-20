@@ -27,7 +27,7 @@
 |----|---------|-------------|--------|------|---------|
 | PROJ-1 | Registrierung & Login | Nutzer registrieren sich per E-Mail und Passwort, melden sich an und ab, sehen nur angemeldet den geschützten Bereich und können ihr Konto löschen. | Approved | [PROJ-1-registrierung-login](PROJ-1-registrierung-login/) | 2026-12-20 |
 | PROJ-2 | Wetter-Integration | Nutzer legen ihren Wohnort fest, sehen das aktuelle Wetter auf dem Dashboard und erhalten bei Regen oder Frost einen Hinweis zu offenen Outdoor-Gewohnheiten. | Roadmap | — | 2026-12-20 |
-| PROJ-3 | Gewohnheiten | Nutzer legen tägliche Gewohnheiten an, bearbeiten und löschen sie, haken sie für heute ab und sehen Streak und Wochenübersicht. | In Progress | [PROJ-3-gewohnheiten](PROJ-3-gewohnheiten/) | 2026-12-20 |
+| PROJ-3 | Gewohnheiten | Nutzer legen tägliche Gewohnheiten an, bearbeiten und löschen sie, haken sie für heute ab und sehen Streak und Wochenübersicht. | In Review | [PROJ-3-gewohnheiten](PROJ-3-gewohnheiten/) | 2026-12-20 |
 
 **Build order:** P0 (MVP): PROJ-1 → PROJ-3 (needs PROJ-1) → PROJ-2 (needs PROJ-1, PROJ-3)
 
