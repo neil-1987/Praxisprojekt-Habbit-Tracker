@@ -11,7 +11,7 @@
 **Geltendes Recht:** DSGVO (EU/DE), Regeln in `docs/law/gdpr.md`
 **Datenschutz-Aufwand:** lean (`docs/PRD.md` → Rahmenbedingungen)
 **Verantwortlicher:** offen, siehe Offene Punkte (Praxisprojekt einer Einzelperson, keine echten Nutzer, kein Deployment)
-**Zuletzt geprüft:** 2026-12-20 (`/dsgvo PROJ-1`)
+**Zuletzt geprüft:** 2026-12-20 (`/dsgvo PROJ-3`)
 
 ---
 
@@ -21,10 +21,11 @@
 |-------|-------|--------|-----------------|---------------|--------------------------------|
 | Benutzerkonten betreiben (Registrierung, Anmeldung, Sitzung) – PROJ-1 | E-Mail-Adresse, Passwort-Hash, Anmeldezeitpunkte, IP-Adressen im Auth-Protokoll von Supabase | registrierte Nutzer | Art. 6 Abs. 1 lit. b DSGVO (Vertrag: ohne Konto keine Nutzung) | bis zur Kontolöschung. Die Löschung erfolgt sofort und vollständig. Das Auth-Protokoll von Supabase: siehe Offene Punkte | Supabase |
 | Missbrauchsschutz (Login- und Registrierungsbremse) – PROJ-1 | E-Mail-Adresse (fehlgeschlagene Versuche), IP-Adresse bzw. Kennung der Verbindung (Registrierungen) | Personen, die sich anmelden oder registrieren | Art. 6 Abs. 1 lit. f DSGVO (berechtigtes Interesse: Schutz der Konten vor Passwort-Raten und Massenregistrierung) | nur so lange wie das Sperrfenster, höchstens 24 Stunden | Supabase |
+| Gewohnheiten führen (anlegen, abhaken, Streak und Wochenübersicht) – PROJ-3 | Name der Gewohnheit (Freitext, max. 50 Zeichen), Kennzeichen „Draußen“, Anlegezeitpunkt, Tage der Erledigung | registrierte Nutzer | Art. 6 Abs. 1 lit. b DSGVO (Vertrag: das ist der Kern des Dienstes) | bis der Nutzer die Gewohnheit oder sein Konto löscht, beides sofort und vollständig. Streak und Wochenübersicht werden berechnet, nicht gespeichert. | Supabase |
 
 ## Besondere Kategorien (Art. 9 DSGVO)
 
-- keine. Gewohnheiten sind frei benennbar. Ein Nutzer *könnte* gesundheitsbezogene Gewohnheiten eintragen („Tabletten nehmen“). Das wird bei PROJ-3 betrachtet.
+- Nicht vorgesehen, aber möglich (geprüft bei PROJ-3): Gewohnheiten sind frei benennbar. Ein Name wie „Tabletten nehmen“ oder „Insulin spritzen“ zusammen mit den täglichen Erledigungen kann Rückschlüsse auf die Gesundheit erlauben. Das Produkt fragt nicht danach und wertet die Namen nicht aus. Der Name ist auf 50 Zeichen begrenzt, es gibt kein Notizfeld. Ob das bei einer Veröffentlichung eine ausdrückliche Einwilligung (Art. 9 Abs. 2 lit. a) braucht, steht unter „Für einen Anwalt“.
 
 ## Auftragsverarbeiter
 
@@ -51,8 +52,10 @@ Hosting der App: keins, sie läuft nur lokal. Fehler-Tracking und Analyse: keine
 - [ ] Verantwortlichen benennen (Name und Kontakt), sobald echte Personen die App nutzen
 - [ ] Speicherdauer des Auth-Protokolls von Supabase (IP-Adressen, Anmeldezeitpunkte) klären, auch für bereits gelöschte Konten
 - [ ] AVV mit Supabase abschließen, bevor echte Personendaten verarbeitet werden
+- [ ] Vor einer Veröffentlichung: klären, wie mit möglichen Gesundheitsdaten in Gewohnheitsnamen umzugehen ist (siehe unten)
 - [ ] Vor einer Veröffentlichung: vollständige Datenschutzerklärung (Anwalt oder seriöser Generator) und Impressum, falls kommerziell
 
 ## Für einen Anwalt / Datenschutzbeauftragten
 
 - Die App ist ein Praxisprojekt ohne echte Nutzer und ohne Deployment. Falls sie veröffentlicht wird: Reicht ein kurzer Datenschutzhinweis mit Verweis auf Supabase als Auftragsverarbeiter (US-Unternehmen, Hosting in Frankfurt, EU-US Data Privacy Framework), oder braucht es mehr?
+- Gewohnheiten (PROJ-3) sind Freitext. Nutzer können Gewohnheiten mit Gesundheitsbezug eintragen („Tabletten nehmen“), und die täglichen Erledigungen zeigen dann ein Muster. Das Produkt verarbeitet die Namen nur, um sie dem Nutzer selbst anzuzeigen. Reicht dann Art. 6 Abs. 1 lit. b, oder braucht es bei einer Veröffentlichung eine ausdrückliche Einwilligung nach Art. 9 Abs. 2 lit. a bzw. einen Hinweis im Anlegedialog?
