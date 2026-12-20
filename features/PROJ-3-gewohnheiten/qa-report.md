@@ -24,6 +24,7 @@
 > Legende: `[x]` in diesem Lauf geprüft (mit Beleg) · `[ ] BUG` als fehlerhaft belegt · `[!] NICHT GEPRÜFT` in diesem Lauf nicht prüfbar (mit Grund) · **übernommen** = Ergebnis aus dem ersten Lauf, in diesem Lauf nicht erneut ausgeführt, weil der Diff die Dateien nicht berührt
 
 > **So wurde geprüft:**
+> - **Datenbank-Nachweis:** Der Nutzer hat am 2026-12-20 (20:44 UTC) `node --env-file=.env.local scripts/qa-rls-habits.mjs` gegen das Supabase-Cloud-Projekt ausgeführt. Ergebnis: **36 von 38 bestanden.** Die Ausgabe hat er in die `/qa`-Sitzung kopiert. Unten zitiert als „DB-Skript“.
 > - **Testlauf:** Die Suite lief einmal vor dem Fan-out (`npm test`, Log `qa-proj3-reverify-suite.log`): **11 Dateien, 104 Tests bestanden, 0 fehlgeschlagen.**
 > - **Testkonten:** In der Nachprüfung wurden **keine Testkonten** angelegt. Alle Laufzeit-Proben liefen ohne gültige Sitzung oder mit gefälschten Sitzungscookies. Was eine echte Sitzung braucht, ist übernommen oder steht unter „Nicht geprüft“.
 > - **Prüf-Definitionen:** Kein Diff an `package.json` und an der vitest-, ESLint- oder TS-Konfiguration. `.skip`, `.only` und `.todo` kommen 0-mal vor. Eine Erwartung wurde geändert: In `auth.data.test.ts` heißt es bei einem Netzfehler jetzt „nicht erreichbar“ statt `null`. Die Prüfung „kein Nutzer“ bleibt erhalten, und die Änderung ist die freigegebene BUG-2-Änderung (SEC-08, siehe BUG-2). Abgeschwächt wurde kein Test.
@@ -42,6 +43,7 @@
 - **übernommen:** das Anlegen zur Laufzeit mit Sitzung.
 
 #### AC-4: Prüfung des Namens
+- [x] Die Datenbank lehnt direkt eingefügte leere Namen, Namen mit Rand-Leerzeichen und Namen mit 51 Zeichen jeweils mit 23514 ab (DB-Skript `habits_name_check`, 3× PASS).
 - [x] Die Server-Prüfung ist unverändert (`habits.actions.ts:49`, `:58`). Der Formular-Zweig für Feldfehler ist erhalten (`habit-form-dialog.tsx:83-84`).
 - [ ] BUG-5 (Low, Deferred): besteht weiter.
 - [!] Feldmeldung im Dialog: NICHT GEPRÜFT (kein Browser).
@@ -55,6 +57,7 @@
 - **übernommen:** die Laufzeit mit Sitzung.
 
 #### AC-7: Löschen mit Bestätigung
+- [x] Löschen entfernt die Erledigungen mit (DB-Skript `habits_delete_cascade`: 0 Erledigungen übrig).
 - [x] Bei `ok` erscheint der Toast „Gewohnheit gelöscht“ (`delete-habit-dialog.tsx:37`). „Abbrechen“ ist unverändert.
 - [ ] BUG-6 (Low, Deferred): besteht weiter.
 - [!] Dialog und Toast im Browser: NICHT GEPRÜFT.
@@ -75,12 +78,20 @@
 - [x] Auch im erzwungenen Ausfall-Zweig wird nichts geschrieben: Die vier Habit-Actions antworten mit `dienst_nicht_erreichbar`, `kontoLoeschen` meldet einen Fehler (Lane Sicherheit). Der Test `habits.actions.test.ts` „changes nothing…“ belegt, dass keine Datenfunktion aufgerufen wird.
 - [ ] BUG-3 und BUG-4 (Low, Deferred): bestehen weiter, nicht im Diff.
 - **übernommen:** A gegen B mit zwei Sitzungen.
-- [!] **Datenbank-Ebene:** weiterhin NICHT GEPRÜFT. Dafür muss der Nutzer das Skript `scripts/qa-rls-habits.mjs` ausführen.
+- [x] **Datenbank-Ebene** (DB-Skript, direkt gegen die Supabase-Schnittstelle mit zwei echten Konten A und B):
+  - A liest, ändert und löscht keine Gewohnheiten oder Erledigungen von B (`habits_read_foreign`, `habits_read_all`, `habits_update_foreign`, `habits_delete_foreign`, `completions_read_foreign`, `completions_read_all`, `completions_embed`, `completions_delete_foreign`, `completions_update_foreign`: jeweils 0 Zeilen).
+  - Ein gefälschter Besitzer wird abgelehnt: Gewohnheit mit `user_id` = B anlegen oder B zuschieben → 42501; Erledigung mit `user_id` = B → 42501; offene Gewohnheit von B abhaken → 23503.
+  - Den Besitzer setzt die Datenbank (`habits_owner_default`).
+  - Anonym: Lesen gibt 0 Zeilen, Anlegen wird mit 42501 abgelehnt, Ändern und Löschen bewirken nichts (`anon_*`).
+  - Konto löschen entfernt Gewohnheiten und Erledigungen von A und lässt die 20 Gewohnheiten von B unberührt (`account_delete_cascade`, `account_delete_isolated`).
+- [ ] BUG-3 (Low, Deferred): Der Seitenkanal besteht auch direkt an der Datenbank. DB-Skript `completions_no_state_oracle` → FAIL (offen 23503, erledigt 23505).
+- [ ] BUG-14 (Low, Deferred, neu): Der Trigger der Obergrenze verrät, ob ein fremdes Konto voll ist. DB-Skript `limit_no_foreign_oracle` → FAIL (HT001 statt 42501).
 
 ## Grenzfälle
 
 #### EC-1: Mehrfachklick oder zwei Tabs
 - [x] Garantie erneut bestätigt: Es wird der Zielzustand gesendet (`habit-list.tsx:40`). Primärschlüssel und Schema sind nicht im Diff.
+- [x] Ein zweiter Haken am selben Tag gibt 23505, und 6 gleichzeitige Haken ergeben genau 1 Zeile (DB-Skript `completions_duplicate`, `completions_duplicate_concurrent`).
 - **übernommen:** die Laufzeit-Proben.
 
 #### EC-2: Speichern schlägt fehl
@@ -94,13 +105,19 @@
 - [ ] BUG-10 (Low, neu): Dabei fehlt der von EC-3 verlangte Seitenkopf.
 
 #### EC-4: Gleichzeitig die 20. anlegen
-- [x] Der Formular-Zweig ist erhalten. **übernommen:** Garantie (Trigger mit Zeilensperre) und Laufzeit, die Migration ist nicht im Diff.
+- [x] Der Formular-Zweig ist erhalten. **übernommen:** die Laufzeit über die App.
+- [x] Die 21. Gewohnheit wird auch direkt in der Datenbank mit HT001 abgelehnt. Zwei gleichzeitige Anlagen bei 19 ergeben in 3 Runden je genau eine, nie 21. Die Trigger-Funktion ist nicht direkt aufrufbar (DB-Skript `limit_21st`, `limit_concurrent_at_19`, `limit_fn_not_callable`).
+- [ ] BUG-14 (Low, neu): Der im ersten Lauf vermutete Seitenkanal ist bestätigt.
 
 #### EC-5: In einem anderen Tab gelöscht
 - [x] `nicht_gefunden` erscheint im Formular als Toast und schließt den Dialog (`habit-form-dialog.tsx:80-82`). Der Test `habit-list.test.tsx` „shows the message the server returned“ ist grün.
 - **übernommen:** die Laufzeit mit Sitzung.
 
-#### EC-6: Über Mitternacht · EC-7: Mitten in der Woche angelegt
+#### EC-6: Über Mitternacht
+- [x] Gestern nachtragen und morgen abhaken lehnt die Datenbank mit 42501 ab. Der Standardwert ist heute in Berlin. Eine eigene Erledigung lässt sich nicht auf gestern verschieben (DB-Skript `completions_backfill_past`, `completions_future`, `completions_today_default`, `completions_update_own`).
+- **übernommen:** der Rest. Nicht im Diff.
+
+#### EC-7: Mitten in der Woche angelegt
 - **übernommen.** Nicht im Diff.
 
 #### EC-8: Leerzeichen am Rand, doppelte Namen
@@ -122,10 +139,10 @@ _Controls: SEC-01, SEC-02, SEC-03, SEC-05, SEC-06, SEC-08. SEC-04 ist nicht ber�
 - [x] **Server-Validierung (SEC-02):** `safeParse` steht weiter in allen 4 Habit-Actions.
 - [x] **Keine Daten in der URL (SEC-05):** Der Diff ändert kein Formular-Markup.
 - **übernommen:** XSS, SQL-Injection, CSRF, sensible Daten in Antworten, Autorisierung zwischen Nutzern auf App-Ebene.
-- [!] **Datenbank-Ebene (RLS), Seitenkanal des Triggers:** NICHT GEPRÜFT (Skript beim Nutzer).
+- [x] **Datenbank-Ebene (RLS):** DB-Skript 36 von 38, alle Zugriffs- und Schreibversuche auf fremde Daten scheitern (Einzelheiten unter AC-11). Die 2 FAILs sind Zustands-Seitenkanäle ohne Zugriff: BUG-3 und BUG-14.
 - [!] **Rate Limiting der Habit-Actions:** nicht umgesetzt (für das MVP optional).
 
-**Zusammenfassung Sicherheit:** In diesem Lauf 9 Prüfungen belegt, 2 NICHT GEPRÜFT (Datenbank-Ebene, Rate Limiting). 2 neue Lows (BUG-8, BUG-9), kein Critical, kein High.
+**Zusammenfassung Sicherheit:** In diesem Lauf 10 Prüfungen belegt (davon Datenbank-Ebene durch das vom Nutzer ausgeführte DB-Skript), 1 NICHT GEPRÜFT (Rate Limiting). 3 neue Lows (BUG-8, BUG-9, BUG-14), kein Critical, kein High.
 
 ## Regression (PROJ-1, Approved, es gibt keine Deployed-Features)
 
@@ -152,7 +169,6 @@ _Controls: SEC-01, SEC-02, SEC-03, SEC-05, SEC-06, SEC-08. SEC-04 ist nicht ber�
 
 ## Nicht geprüft in diesem Lauf
 
-- [!] **AC-11 auf Datenbank-Ebene** samt Seitenkanal des Triggers: Der Nutzer führt `node --env-file=.env.local scripts/qa-rls-habits.mjs` aus (legt 2 Testkonten an und löscht sie wieder). Die PRD verlangt diesen Nachweis als Erfolgskriterium.
 - [!] **Echter Supabase-Ausfall oder Verbindungsabbruch zur Laufzeit** (EC-2, EC-3, BUG-1, BUG-2): Von hier nicht provozierbar. Belegt sind sie durch Code, Unit-Tests und den per Cookie erzwungenen Ausfall-Zweig.
 - [!] **Alles, was eine echte Sitzung braucht:** In dieser Nachprüfung wurden keine Konten angelegt. Diese Punkte sind aus dem ersten Lauf übernommen, soweit der Diff sie nicht berührt.
 - [!] **Browser:** optimistische Anzeige, Rücksprung, Toasts, Dialoge, Feldmeldungen, Ausfall-Hinweis, Responsive (375 / 768 / 1440 px), Cross-Browser. Dafür `/e2e-tests` oder ein Mensch.
@@ -199,6 +215,8 @@ _Controls: SEC-01, SEC-02, SEC-03, SEC-05, SEC-06, SEC-08. SEC-04 ist nicht ber�
   2. A ruft `erledigungSetzen {"habitId":"<X>","erledigt":true}` auf. Antwort `ok`.
   3. Ist X offen oder gibt es die ID nicht, kommt `nicht_gefunden`.
 - **Einordnung:** Es wird nichts verändert. Für den Angriff braucht man Bs UUID, und die wird nirgends ausgeliefert.
+- **Nachtrag (DB-Skript, 2026-12-20):** Der Seitenkanal besteht auch direkt an der Datenbank. Abhaken einer offenen fremden Gewohnheit gibt 23503 (Fremdschlüssel), einer erledigten 23505 (Primärschlüssel). Die Insert-Policy prüft nur `user_id = auth.uid()` und den Tag, nicht ob die Gewohnheit dem Nutzer gehört (`20261221000001_habits.sql`, Policy „owner can complete today“). Die Behebung braucht deshalb neben `habits.data.ts` eine **neue Migration**: Die Policy muss den Besitz der Gewohnheit prüfen. Die bestehende Migration ist eingespielt und darf nicht geändert werden.
+- **Zusätzlicher Sweep (Datenbank):** DB-Skript, Prüfung `completions_no_state_oracle` → muss PASS ergeben.
 
 #### BUG-4: Listenabfrage ohne den im Design versprochenen Nutzerfilter
 - **Severity:** Low
@@ -290,12 +308,21 @@ _Controls: SEC-01, SEC-02, SEC-03, SEC-05, SEC-06, SEC-08. SEC-04 ist nicht ber�
 - **Schritte zur Reproduktion:** Offline-Probe der Lane Abnahme (`signoutprobe.mjs`): `signOut` meldet `AuthRetryableFetchError`, das Session-Cookie wird nicht gelöscht. `abmelden` leitet trotzdem nach `/anmelden` um. Nach der Erholung ist der Nutzer beim nächsten Aufruf von `/` wieder angemeldet, auf einem geteilten Gerät ein Risiko.
 - **Hinweis:** Das ist kein Fehler in diesem Diff. Der BUG-2-Fix macht den Weg aber sichtbarer, denn die Kopfzeile mit „Abmelden“ erscheint jetzt gerade während eines Ausfalls. Die Behebung gehört zu `/build PROJ-1`.
 
+#### BUG-14: Obergrenze verrät, ob ein fremdes Konto voll ist
+- **Severity:** Low
+- **Status:** Deferred (neu, vom DB-Skript bestätigt)
+- **Class:** Eine Datenbankprüfung (Trigger vor dem Einfügen) läuft vor der Besitzprüfung durch RLS und antwortet anhand fremder Daten. Dieselbe Klasse wie der DB-Teil von BUG-3.
+- **Control / AC:** SEC-03, AC-11, EC-4
+- **Sweep:** `grep -n "security definer" supabase/migrations/20261221000001_habits.sql` → 1 Treffer (`enforce_habit_limit`, Zeile 68). Außerdem das DB-Skript, Prüfung `limit_no_foreign_oracle` → muss PASS ergeben.
+- **Schritte zur Reproduktion:** B hat 20 Gewohnheiten. A fügt direkt `habits {name, user_id: <B>}` ein. Antwort `HT001` (Obergrenze) statt `42501` (RLS). Hat B weniger als 20, kommt `42501`.
+- **Einordnung:** Nichts wird angelegt. Man braucht Bs Nutzer-ID, und die liefert die App nirgends aus. Die Behebung ist eine neue Migration: Der Trigger lehnt mit 42501 ab, wenn `new.user_id` nicht `auth.uid()` ist, bevor er zählt.
+
 ## Entscheidung
 
 **Kein Critical, kein High. BUG-1 und BUG-2 sind geschlossen.** Die Laufzeit-Kriterien sind über Server Actions und gerendertes HTML geprüft: im ersten Lauf mit Sitzung, in der Nachprüfung ohne Sitzung und mit gefälschten Cookies. Die übernommenen Ergebnisse stehen. Kein Bug ist mehr `Open`.
 
 Die Nachprüfung hat 6 neue Befunde ergeben: BUG-8 bis BUG-11 (Low) und BUG-12, BUG-13 (Medium, PROJ-1). Nach der Regel für Nachprüfungen sind sie `Deferred` und lösen keine neue Runde aus.
 
-**Verdikt: bereit. PROJ-3 → Approved.** In der Breite offen bleiben die Punkte unter „Nicht geprüft“, vor allem der Nachweis auf Datenbank-Ebene (Skript `qa-rls-habits.mjs`), den die PRD als Erfolgskriterium verlangt.
+**Verdikt: bereit. PROJ-3 → Approved.** Der von der PRD verlangte Nachweis auf Datenbank-Ebene liegt vor (DB-Skript, 36 von 38): Ein Nutzer kann fremde Gewohnheiten weder lesen noch ändern. Die 2 FAILs sind Seitenkanäle ohne Zugriff (BUG-3, BUG-14, beide Low, Deferred). Offen bleiben die übrigen Punkte unter „Nicht geprüft“.
 
 **Entscheidung des Nutzers (erster Lauf, 2026-12-20):** BUG-1 und BUG-2 jetzt beheben (`Open`), BUG-3 bis BUG-7 später (`Deferred`).
