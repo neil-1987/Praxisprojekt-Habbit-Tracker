@@ -22,7 +22,7 @@
 
 ## Ebene 3 — Datenzugriff
 
-- [ ] T8  Datenzugriff (`server-only`): `wohnortLesen`, `wohnortSetzen` und `wohnortEntfernen` (alle drei Felder in einer Änderung der eigenen Profilzeile, 0 Zeilen/Fehler → `dienst_nicht_erreichbar`), `dashboardWetterLaden` (kein Wohnort → keine Anfrage; gemeinsame Frist 5 s ab Aufruf mit Abbruch; Ergebnis `kein_wohnort` / `nicht_verfuegbar` / `ok` mit Hinweisart; wird nie abgelehnt), samt Tests (eine Änderung mit allen Feldern, Frist mit künstlicher Uhr, unerwarteter Fehler → `nicht_verfuegbar`)  · files: src/features/weather/weather.data.ts, src/features/weather/weather.data.test.ts  · → AC-3, AC-5, AC-6, AC-7, AC-8, AC-13, EC-4, EC-5, EC-7
+- [x] T8  Datenzugriff (`server-only`): `wohnortLesen`, `wohnortSetzen` und `wohnortEntfernen` (alle drei Felder in einer Änderung der eigenen Profilzeile, 0 Zeilen/Fehler → `dienst_nicht_erreichbar`), `dashboardWetterLaden` (kein Wohnort → keine Anfrage; gemeinsame Frist 5 s ab Aufruf mit Abbruch; Ergebnis `kein_wohnort` / `nicht_verfuegbar` / `ok` mit Hinweisart; wird nie abgelehnt), samt Tests (eine Änderung mit allen Feldern, Frist mit künstlicher Uhr, unerwarteter Fehler → `nicht_verfuegbar`)  · files: src/features/weather/weather.data.ts, src/features/weather/weather.data.test.ts  · → AC-3, AC-5, AC-6, AC-7, AC-8, AC-13, EC-4, EC-5, EC-7
 
 ## Ebene 4 — Actions und Wetterkarte
 
