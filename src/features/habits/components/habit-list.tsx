@@ -1,10 +1,11 @@
 'use client'
 
 import { startTransition, useOptimistic, useState } from 'react'
+import { unstable_rethrow } from 'next/navigation'
 import { toast } from 'sonner'
 import { Card, CardContent } from '@/components/ui/card'
 import { erledigungSetzen } from '../habits.actions'
-import { openCount, type Habit, type IsoDay } from '../habits.rules'
+import { HABIT_MESSAGES, openCount, type Habit, type IsoDay } from '../habits.rules'
 import { DashboardHeader } from './dashboard-header'
 import { DeleteHabitDialog } from './delete-habit-dialog'
 import { HabitFormDialog } from './habit-form-dialog'
@@ -35,8 +36,14 @@ export function HabitList({ habits, today }: { habits: Habit[]; today: IsoDay })
     // Server Actions run one after another per tab, so the last click decides (EC-1).
     startTransition(async () => {
       applyToggle({ habitId, erledigt })
-      const result = await erledigungSetzen({ habitId, erledigt })
-      if (result.code !== 'ok') toast.error(result.message)
+      try {
+        const result = await erledigungSetzen({ habitId, erledigt })
+        if (result.code !== 'ok') toast.error(result.message)
+      } catch (error) {
+        // The call itself failed (connection lost): the box jumps back with the message (EC-2, BUG-1).
+        unstable_rethrow(error)
+        toast.error(HABIT_MESSAGES.dienst_nicht_erreichbar)
+      }
     })
   }
 

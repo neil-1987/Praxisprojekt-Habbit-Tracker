@@ -15,8 +15,8 @@ vi.mock('next/navigation', () => ({
 const revalidatePath = vi.fn()
 vi.mock('next/cache', () => ({ revalidatePath }))
 
-const getCurrentUser = vi.fn()
-vi.mock('@/features/auth/auth.data', () => ({ getCurrentUser }))
+const getSessionState = vi.fn()
+vi.mock('@/features/auth/auth.data', () => ({ getSessionState }))
 
 const data = {
   createHabit: vi.fn(),
@@ -42,13 +42,13 @@ async function redirectOf(promise: Promise<unknown>) {
 
 beforeEach(() => {
   revalidatePath.mockReset()
-  getCurrentUser.mockReset().mockResolvedValue({ id: 'user-a' })
+  getSessionState.mockReset().mockResolvedValue({ status: 'angemeldet', user: { id: 'user-a' } })
   Object.values(data).forEach((fn) => fn.mockReset().mockResolvedValue('ok'))
 })
 
 describe('without a session', () => {
   it('changes nothing and goes back to sign-in, for every action', async () => {
-    getCurrentUser.mockResolvedValue(null)
+    getSessionState.mockResolvedValue({ status: 'abgemeldet' })
     for (const call of [
       () => gewohnheitAnlegen({ name: 'Lesen', isOutdoor: false }),
       () => gewohnheitBearbeiten({ id: ID, name: 'Lesen', isOutdoor: false }),
@@ -56,6 +56,25 @@ describe('without a session', () => {
       () => erledigungSetzen({ habitId: ID, erledigt: true }),
     ]) {
       expect(await redirectOf(call())).toBe('/anmelden?grund=abgelaufen')
+    }
+    Object.values(data).forEach((fn) => expect(fn).not.toHaveBeenCalled())
+  })
+})
+
+describe('Auth server unreachable (EC-2, PROJ-3 BUG-2)', () => {
+  it('changes nothing and reports the outage instead of sending the user to sign-in', async () => {
+    getSessionState.mockResolvedValue({ status: 'nicht_erreichbar' })
+    for (const call of [
+      () => gewohnheitAnlegen({ name: 'Lesen', isOutdoor: false }),
+      () => gewohnheitBearbeiten({ id: ID, name: 'Lesen', isOutdoor: false }),
+      () => gewohnheitLoeschen(ID),
+      () => erledigungSetzen({ habitId: ID, erledigt: true }),
+    ]) {
+      expect(await redirectOf(call())).toBeNull()
+      expect(await call()).toEqual({
+        code: 'dienst_nicht_erreichbar',
+        message: 'Konnte nicht gespeichert werden, bitte erneut versuchen',
+      })
     }
     Object.values(data).forEach((fn) => expect(fn).not.toHaveBeenCalled())
   })

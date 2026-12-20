@@ -18,7 +18,7 @@ vi.mock('next/headers', () => ({
 const data = {
   consumeLoginAttempt: vi.fn(),
   deleteOwnAccount: vi.fn(),
-  getCurrentUser: vi.fn(),
+  getSessionState: vi.fn(),
   resetOwnThrottle: vi.fn(),
   signInWithPassword: vi.fn(),
   signOut: vi.fn(),
@@ -135,20 +135,27 @@ describe('abmelden', () => {
 
 describe('kontoLoeschen', () => {
   it('refuses without a signed-in user and deletes nothing (EC-3)', async () => {
-    data.getCurrentUser.mockResolvedValue(null)
+    data.getSessionState.mockResolvedValue({ status: 'abgemeldet' })
     expect(await redirectOf(kontoLoeschen())).toBe('/anmelden?grund=abgelaufen')
     expect(data.deleteOwnAccount).not.toHaveBeenCalled()
   })
 
+  it('keeps the user signed in with an error when the Auth server is unreachable (EC-5, PROJ-3 BUG-2)', async () => {
+    data.getSessionState.mockResolvedValue({ status: 'nicht_erreichbar' })
+    expect(await redirectOf(kontoLoeschen())).toBeNull()
+    expect(await kontoLoeschen()).toEqual({ message: 'Dein Konto konnte nicht gelöscht werden. Es wurde nichts gelöscht, bitte versuche es erneut.' })
+    expect(data.deleteOwnAccount).not.toHaveBeenCalled()
+  })
+
   it('deletes, signs out and shows the notice (AC-18)', async () => {
-    data.getCurrentUser.mockResolvedValue({ id: 'u1' })
+    data.getSessionState.mockResolvedValue({ status: 'angemeldet', user: { id: 'u1' } })
     data.deleteOwnAccount.mockResolvedValue('ok')
     expect(await redirectOf(kontoLoeschen())).toBe('/anmelden?grund=geloescht')
     expect(data.signOut).toHaveBeenCalled()
   })
 
   it('keeps the user signed in and reports a failed deletion (EC-5)', async () => {
-    data.getCurrentUser.mockResolvedValue({ id: 'u1' })
+    data.getSessionState.mockResolvedValue({ status: 'angemeldet', user: { id: 'u1' } })
     data.deleteOwnAccount.mockResolvedValue('loeschen_fehlgeschlagen')
     const result = await kontoLoeschen()
     expect(result.message).toMatch(/nicht gelöscht/)

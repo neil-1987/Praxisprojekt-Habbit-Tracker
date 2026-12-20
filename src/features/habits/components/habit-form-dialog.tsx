@@ -5,6 +5,7 @@ import { Controller, useForm, useWatch } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import type { z } from 'zod'
 import { AlertCircleIcon, Loader2Icon } from 'lucide-react'
+import { unstable_rethrow } from 'next/navigation'
 import { toast } from 'sonner'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
@@ -13,6 +14,7 @@ import { Field, FieldContent, FieldDescription, FieldError, FieldGroup, FieldLab
 import { Input } from '@/components/ui/input'
 import { Switch } from '@/components/ui/switch'
 import { gewohnheitAnlegen, gewohnheitBearbeiten } from '../habits.actions'
+import { HABIT_MESSAGES } from '../habits.rules'
 import { HABIT_NAME_MAX, habitInputSchema } from '../habits.schema'
 
 type Values = z.input<typeof habitInputSchema>
@@ -62,8 +64,16 @@ function HabitForm({
     setFormError(null)
     onPendingChange(true)
     startTransition(async () => {
-      const result = habit ? await gewohnheitBearbeiten({ id: habit.id, ...values }) : await gewohnheitAnlegen(values)
-      onPendingChange(false)
+      let result
+      try {
+        result = habit ? await gewohnheitBearbeiten({ id: habit.id, ...values }) : await gewohnheitAnlegen(values)
+      } catch (error) {
+        unstable_rethrow(error)
+        // The call itself failed (connection lost): the dialog stays open and usable (EC-2, BUG-1).
+        result = { code: 'dienst_nicht_erreichbar', message: HABIT_MESSAGES.dienst_nicht_erreichbar } as const
+      } finally {
+        onPendingChange(false)
+      }
       if (result.code === 'ok') {
         toast.success(habit ? 'Gewohnheit gespeichert' : 'Gewohnheit angelegt')
         onDone()

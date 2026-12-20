@@ -226,3 +226,12 @@ Keine. Die Migration wird wie in PROJ-1 mit `supabase db push` auf das eine Clou
 - **Kopfzeile mobil:** Unter 640 px zeigt der Link „Einstellungen“ nur das Symbol. Der Name bleibt für Screenreader erhalten. „Abmelden“ zeigt immer den Text.
 - **Formular im Dialog:** Das Formular steckt in einer inneren Komponente, die bei jedem Öffnen neu startet. Ein Zurücksetzen per Effect entfällt damit.
 - **Ablehnungs-Code der Obergrenze:** Der Trigger meldet SQLSTATE `HT001`, die Data-Schicht übersetzt ihn in `obergrenze_erreicht`.
+
+## Notizen aus `/build` – Fehlerbehebung BUG-1, BUG-2
+
+- **Sitzungsprüfung mit drei Zuständen (BUG-2, berührt PROJ-1, vom Nutzer freigegeben):** `getCurrentUser()` wurde durch `getSessionState()` ersetzt (`auth.data.ts`). Ergebnis ist „angemeldet“, „abgemeldet“ oder „nicht erreichbar“. „Nicht erreichbar“ heißt: supabase-js meldet `AuthRetryableFetchError` (Netzfehler oder 5xx), oder der Aufruf wirft. Auch dann gibt es keinen Nutzer, der Zugriff bleibt also gesperrt.
+  - **Torwache** (`src/proxy.ts` mit `lib/supabase/proxy.ts`): Bei einem Ausfall leitet sie nicht mehr zur Anmeldung um. Das geschützte Layout entscheidet.
+  - **Layout `(app)`:** Zeigt bei einem Ausfall die Kopfzeile und den Hinweis „Der Dienst ist gerade nicht erreichbar“ mit „Erneut versuchen“, aber keinen geschützten Inhalt (`_components/service-unavailable.tsx`).
+  - **Gewohnheits-Actions:** Melden bei einem Ausfall `dienst_nicht_erreichbar`, ohne umzuleiten und ohne etwas zu ändern.
+  - **`kontoLoeschen`:** Meldet bei einem Ausfall „Dein Konto konnte nicht gelöscht werden …“, und der Nutzer bleibt angemeldet.
+- **Abgebrochene Verbindung beim Aufruf einer Action (BUG-1):** Alle 4 Aufrufe aus dem Browser fangen jetzt einen Fehler beim Aufruf selbst ab: Abhaken, Formular, Löschen und Konto löschen. Ein Ladezustand bleibt nicht mehr hängen, und es erscheint die Meldung „Konnte nicht gespeichert werden …“ (beim Konto die Meldung zur Löschung). `unstable_rethrow` am Anfang jedes `catch` lässt Weiterleitungen von Next.js durch, z. B. nach erfolgreicher Kontolöschung.

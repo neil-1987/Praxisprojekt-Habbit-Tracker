@@ -14,7 +14,9 @@ import {
   AlertDialogTrigger,
 } from '@/components/ui/alert-dialog'
 import { Button } from '@/components/ui/button'
+import { unstable_rethrow } from 'next/navigation'
 import { kontoLoeschen } from '../auth.actions'
+import { AUTH_MESSAGES } from '../auth.rules'
 
 /** "Konto löschen" with a confirmation dialog (AC-18, AC-19, EC-5). */
 export function DeleteAccountSection() {
@@ -26,8 +28,14 @@ export function DeleteAccountSection() {
     setError(null)
     startTransition(async () => {
       // On success the action redirects to /anmelden; it only returns on failure.
-      const result = await kontoLoeschen()
-      if (result?.message) setError(result.message)
+      try {
+        const result = await kontoLoeschen()
+        if (result?.message) setError(result.message)
+      } catch (error) {
+        // Let the success redirect through; a lost connection becomes the error message (EC-5, PROJ-3 BUG-1).
+        unstable_rethrow(error)
+        setError(AUTH_MESSAGES.loeschen_fehlgeschlagen)
+      }
     })
   }
 

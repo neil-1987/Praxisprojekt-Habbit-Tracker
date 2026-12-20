@@ -16,11 +16,11 @@ function request(path: string, cookies: Record<string, string> = {}) {
   return req
 }
 
-function session(user: typeof signedIn | null, refreshed: Record<string, string> = {}) {
+function session(user: typeof signedIn | null, refreshed: Record<string, string> = {}, unreachable = false) {
   updateSession.mockImplementation(async (req: NextRequest) => {
     const response = NextResponse.next({ request: req })
     Object.entries(refreshed).forEach(([name, value]) => response.cookies.set(name, value))
-    return { response, user }
+    return { response, user, unreachable }
   })
 }
 
@@ -47,6 +47,13 @@ describe('proxy – route guard', () => {
     session(null)
     const res = await proxy(request('/einstellungen', { 'sb-abc-auth-token': 'stale' }))
     expect(location(res)).toBe('/anmelden?grund=abgelaufen')
+  })
+
+  it('does not send anyone to sign-in when the Auth server is unreachable — the layout shows the outage (PROJ-3 BUG-2)', async () => {
+    session(null, {}, true)
+    const res = await proxy(request('/', { 'sb-abc-auth-token': 'valid' }))
+    expect(location(res)).toBeNull()
+    expect(res.status).toBe(200)
   })
 
   it('ignores unrelated cookies when deciding about the notice', async () => {

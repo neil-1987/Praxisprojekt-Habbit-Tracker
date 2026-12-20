@@ -1,19 +1,26 @@
 import 'server-only'
 import type { User } from '@supabase/supabase-js'
 import { createClient } from '@/lib/supabase/server'
-import type { AuthErrorLike } from './auth.rules'
+import { isAuthServerUnreachable, type AuthErrorLike } from './auth.rules'
+
+export type SessionState =
+  | { status: 'angemeldet'; user: User }
+  | { status: 'abgemeldet' }
+  | { status: 'nicht_erreichbar' }
 
 /**
- * The signed-in user, verified with the Auth server (not just the cookie), or null.
- * A network failure counts as "not signed in" — protected pages then fail closed.
+ * Who is signed in, verified with the Auth server (not just the cookie). An unreachable Auth
+ * server is reported as such instead of looking like "signed out" (PROJ-3 BUG-2) — it still
+ * carries no user, so every caller keeps failing closed.
  */
-export async function getCurrentUser(): Promise<User | null> {
+export async function getSessionState(): Promise<SessionState> {
   try {
     const supabase = await createClient()
     const { data, error } = await supabase.auth.getUser()
-    return error ? null : data.user
+    if (data.user && !error) return { status: 'angemeldet', user: data.user }
+    return isAuthServerUnreachable(error) ? { status: 'nicht_erreichbar' } : { status: 'abgemeldet' }
   } catch {
-    return null
+    return { status: 'nicht_erreichbar' }
   }
 }
 

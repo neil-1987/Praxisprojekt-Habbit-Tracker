@@ -3,9 +3,11 @@
 // onto both the request and the response, and returns who is signed in.
 import { createServerClient } from '@supabase/ssr'
 import { NextResponse, type NextRequest } from 'next/server'
-import type { User } from '@supabase/supabase-js'
+import { isAuthRetryableFetchError, type User } from '@supabase/supabase-js'
 
-export async function updateSession(request: NextRequest): Promise<{ response: NextResponse; user: User | null }> {
+export async function updateSession(
+  request: NextRequest
+): Promise<{ response: NextResponse; user: User | null; unreachable: boolean }> {
   let response = NextResponse.next({ request })
 
   const supabase = createServerClient(
@@ -27,15 +29,19 @@ export async function updateSession(request: NextRequest): Promise<{ response: N
   )
 
   // getUser() asks the Auth server, so a deleted account or a revoked session is
-  // recognised immediately (design.md → Technical Decisions). Network failure → treated
-  // as signed out, which fails closed.
+  // recognised immediately (design.md → Technical Decisions). If the Auth server cannot be
+  // asked, there is still no user (fails closed) — but the caller learns it was an outage,
+  // not a sign-out (PROJ-3 BUG-2).
   let user: User | null = null
+  let unreachable = false
   try {
-    const { data } = await supabase.auth.getUser()
-    user = data.user
+    const { data, error } = await supabase.auth.getUser()
+    user = error ? null : data.user
+    unreachable = isAuthRetryableFetchError(error)
   } catch {
     user = null
+    unreachable = true
   }
 
-  return { response, user }
+  return { response, user, unreachable }
 }

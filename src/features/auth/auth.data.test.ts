@@ -8,7 +8,7 @@ vi.mock('@/lib/supabase/server', () => ({
   createClient: async () => ({ rpc, auth: { getUser } }),
 }))
 
-const { consumeLoginAttempt, deleteOwnAccount, getCurrentUser } = await import('./auth.data')
+const { consumeLoginAttempt, deleteOwnAccount, getSessionState } = await import('./auth.data')
 
 beforeEach(() => {
   rpc.mockReset()
@@ -56,16 +56,23 @@ describe('deleteOwnAccount (AC-18, EC-5)', () => {
   })
 })
 
-describe('getCurrentUser (EC-3)', () => {
+describe('getSessionState (EC-3; PROJ-3 BUG-2)', () => {
   it('returns the verified user', async () => {
     getUser.mockResolvedValue({ data: { user: { id: 'u1' } }, error: null })
-    expect(await getCurrentUser()).toEqual({ id: 'u1' })
+    expect(await getSessionState()).toEqual({ status: 'angemeldet', user: { id: 'u1' } })
   })
 
-  it('returns null for an invalid session or a network failure', async () => {
-    getUser.mockResolvedValue({ data: { user: null }, error: { message: 'User not found' } })
-    expect(await getCurrentUser()).toBeNull()
+  it('is signed out for a missing or invalid session', async () => {
+    getUser.mockResolvedValue({ data: { user: null }, error: { name: 'AuthSessionMissingError', message: 'Auth session missing!' } })
+    expect(await getSessionState()).toEqual({ status: 'abgemeldet' })
+    getUser.mockResolvedValue({ data: { user: null }, error: { name: 'AuthApiError', status: 403, message: 'User not found' } })
+    expect(await getSessionState()).toEqual({ status: 'abgemeldet' })
+  })
+
+  it('reports an unreachable Auth server instead of "signed out" — and still no user', async () => {
+    getUser.mockResolvedValue({ data: { user: null }, error: { name: 'AuthRetryableFetchError', status: 0, message: 'fetch failed' } })
+    expect(await getSessionState()).toEqual({ status: 'nicht_erreichbar' })
     getUser.mockRejectedValue(new TypeError('fetch failed'))
-    expect(await getCurrentUser()).toBeNull()
+    expect(await getSessionState()).toEqual({ status: 'nicht_erreichbar' })
   })
 })

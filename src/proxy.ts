@@ -1,6 +1,8 @@
 // Request boundary (Next.js 16 "proxy"): redirects by sign-in state before any page renders.
 //   signed out + protected page  → /anmelden          (AC-11)
 //   signed in  + /anmelden|/registrieren → /          (AC-12)
+//   Auth server unreachable      → no redirect; the (app) layout shows the outage and no content
+//                                  (PROJ-3 BUG-2)
 //   /datenschutz is always reachable.
 import { NextResponse, type NextRequest } from 'next/server'
 import { updateSession } from '@/lib/supabase/proxy'
@@ -23,7 +25,7 @@ function redirectTo(request: NextRequest, pathname: string, from: NextResponse, 
 }
 
 export async function proxy(request: NextRequest) {
-  const { response, user } = await updateSession(request)
+  const { response, user, unreachable } = await updateSession(request)
   const { pathname } = request.nextUrl
 
   if (matches(pathname, PUBLIC_PAGES)) return response
@@ -31,6 +33,10 @@ export async function proxy(request: NextRequest) {
   if (matches(pathname, AUTH_PAGES)) {
     return user ? redirectTo(request, '/', response) : response
   }
+
+  // Outage, not sign-out: let the layout render its notice. It has no user either, so it
+  // shows no protected content (fail closed).
+  if (!user && unreachable) return response
 
   if (!user) {
     // A request that still carries auth cookies had a session that is no longer valid (EC-3, EC-6).

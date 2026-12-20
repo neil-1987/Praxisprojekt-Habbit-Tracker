@@ -39,7 +39,15 @@ export function formErrorMessage(state: {
 }
 
 /** Minimal shape of an error coming back from Supabase Auth. */
-export type AuthErrorLike = { code?: string; status?: number; message?: string } | null | undefined
+export type AuthErrorLike = { name?: string; code?: string; status?: number; message?: string } | null | undefined
+
+/**
+ * The Auth server could not be asked (network failure or a 5xx): supabase-js reports this as
+ * AuthRetryableFetchError instead of throwing. Not the same as "signed out" (PROJ-3 BUG-2).
+ */
+export function isAuthServerUnreachable(error: AuthErrorLike): boolean {
+  return error?.name === 'AuthRetryableFetchError'
+}
 
 /** Map a Supabase sign-up error to a result code. */
 export function signupErrorCode(error: AuthErrorLike): AuthResultCode {

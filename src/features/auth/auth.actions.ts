@@ -6,7 +6,7 @@ import { AUTH_MESSAGES, loginErrorCode, signupErrorCode, type AuthResultCode } f
 import {
   consumeLoginAttempt,
   deleteOwnAccount,
-  getCurrentUser,
+  getSessionState,
   resetOwnThrottle,
   signInWithPassword,
   signOut,
@@ -88,8 +88,10 @@ export async function abmelden(): Promise<void> {
 
 /** Delete the own account with all its data (AC-18, EC-5). */
 export async function kontoLoeschen(): Promise<{ message?: string }> {
-  const user = await getCurrentUser()
-  if (!user) redirect('/anmelden?grund=abgelaufen')
+  const session = await getSessionState()
+  // Auth server unreachable: nothing deleted, the user stays signed in (EC-5, PROJ-3 BUG-2).
+  if (session.status === 'nicht_erreichbar') return { message: AUTH_MESSAGES.loeschen_fehlgeschlagen }
+  if (session.status === 'abgemeldet') redirect('/anmelden?grund=abgelaufen')
 
   const result = await deleteOwnAccount()
   if (result === 'nicht_angemeldet') redirect('/anmelden?grund=abgelaufen')
