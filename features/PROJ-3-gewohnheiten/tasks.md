@@ -21,7 +21,7 @@
 
 ## Ebene 3 — Server Actions
 
-- [ ] T7  Server Actions `gewohnheitAnlegen`, `gewohnheitBearbeiten`, `gewohnheitLoeschen`, `erledigungSetzen` (Schema erneut prüfen, Nutzer prüfen sonst Umleitung, Neuaufbau von „/“), samt Tests  · files: src/features/habits/habits.actions.ts, src/features/habits/habits.actions.test.ts  · → AC-3, AC-4, AC-5, AC-6, AC-7, AC-8, EC-1, EC-2, EC-4, EC-5, EC-6
+- [x] T7  Server Actions `gewohnheitAnlegen`, `gewohnheitBearbeiten`, `gewohnheitLoeschen`, `erledigungSetzen` (Schema erneut prüfen, Nutzer prüfen sonst Umleitung, Neuaufbau von „/“), samt Tests  · files: src/features/habits/habits.actions.ts, src/features/habits/habits.actions.test.ts  · → AC-3, AC-4, AC-5, AC-6, AC-7, AC-8, EC-1, EC-2, EC-4, EC-5, EC-6
 
 ## Ebene 4 — Bausteine der Oberfläche
 
