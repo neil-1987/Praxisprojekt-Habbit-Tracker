@@ -16,10 +16,9 @@ vi.mock('next/headers', () => ({
 }))
 
 const data = {
-  checkThrottle: vi.fn(),
+  consumeLoginAttempt: vi.fn(),
   deleteOwnAccount: vi.fn(),
   getCurrentUser: vi.fn(),
-  recordFailedAttempt: vi.fn(),
   resetOwnThrottle: vi.fn(),
   signInWithPassword: vi.fn(),
   signOut: vi.fn(),
@@ -89,34 +88,41 @@ describe('registrieren', () => {
 describe('anmelden', () => {
   const valid = { email: 'Max@Example.de', password: 'geheim123' }
 
-  it('checks the throttle on account and source before the password (AC-9)', async () => {
-    data.checkThrottle.mockResolvedValue('gesperrt')
+  it('counts the attempt before the password is checked and refuses when blocked (AC-9)', async () => {
+    data.consumeLoginAttempt.mockResolvedValue('gesperrt')
     const state = await anmelden({}, form(valid))
     expect(state.code).toBe('zu_viele_versuche')
-    expect(data.checkThrottle).toHaveBeenCalledWith(['login-konto:max@example.de', 'login-quelle:203.0.113.7'])
     expect(data.signInWithPassword).not.toHaveBeenCalled()
   })
 
-  it('fails closed when the throttle cannot be read', async () => {
-    data.checkThrottle.mockResolvedValue('nicht_erreichbar')
+  it('never lets a client header choose the source (qa-report BUG-2)', async () => {
+    data.consumeLoginAttempt.mockResolvedValue('frei')
+    data.signInWithPassword.mockResolvedValue({ error: { code: 'invalid_credentials', status: 400 } })
+    await anmelden({}, form(valid))
+    // The request carries x-forwarded-for: 203.0.113.7 (see the next/headers mock).
+    expect(data.consumeLoginAttempt).toHaveBeenCalledWith('max@example.de')
+    expect(JSON.stringify(data.consumeLoginAttempt.mock.calls)).not.toContain('203.0.113.7')
+  })
+
+  it('fails closed when the throttle cannot be reached', async () => {
+    data.consumeLoginAttempt.mockResolvedValue('nicht_erreichbar')
     expect((await anmelden({}, form(valid))).code).toBe('dienst_nicht_erreichbar')
     expect(data.signInWithPassword).not.toHaveBeenCalled()
   })
 
-  it('counts a wrong password and answers with the neutral message (AC-8)', async () => {
-    data.checkThrottle.mockResolvedValue('frei')
+  it('answers a wrong password with the neutral message (AC-8)', async () => {
+    data.consumeLoginAttempt.mockResolvedValue('frei')
     data.signInWithPassword.mockResolvedValue({ error: { code: 'invalid_credentials', status: 400 } })
     const state = await anmelden({}, form(valid))
     expect(state.message).toBe('E-Mail oder Passwort ist falsch.')
-    expect(data.recordFailedAttempt).toHaveBeenCalledWith(['login-konto:max@example.de', 'login-quelle:203.0.113.7'])
+    expect(data.resetOwnThrottle).not.toHaveBeenCalled()
   })
 
   it('signs in, clears the own counter and goes to the start page (AC-7)', async () => {
-    data.checkThrottle.mockResolvedValue('frei')
+    data.consumeLoginAttempt.mockResolvedValue('frei')
     data.signInWithPassword.mockResolvedValue({ error: null })
     expect(await redirectOf(anmelden({}, form(valid)))).toBe('/')
     expect(data.resetOwnThrottle).toHaveBeenCalled()
-    expect(data.recordFailedAttempt).not.toHaveBeenCalled()
   })
 })
 

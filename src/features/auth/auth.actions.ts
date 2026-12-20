@@ -1,22 +1,12 @@
 'use server'
 
-import { headers } from 'next/headers'
 import { redirect } from 'next/navigation'
 import { loginSchema, signupSchema } from './auth.schema'
+import { AUTH_MESSAGES, loginErrorCode, signupErrorCode, type AuthResultCode } from './auth.rules'
 import {
-  AUTH_MESSAGES,
-  loginAccountKey,
-  loginErrorCode,
-  loginSourceKey,
-  signupErrorCode,
-  sourceFromForwardedFor,
-  type AuthResultCode,
-} from './auth.rules'
-import {
-  checkThrottle,
+  consumeLoginAttempt,
   deleteOwnAccount,
   getCurrentUser,
-  recordFailedAttempt,
   resetOwnThrottle,
   signInWithPassword,
   signOut,
@@ -68,7 +58,7 @@ export async function registrieren(_previous: AuthFormState, formData: FormData)
   redirect('/')
 }
 
-/** Sign-in (AC-7, AC-8, AC-9, EC-2). The throttle is checked before the password is. */
+/** Sign-in (AC-7, AC-8, AC-9, EC-2). Every attempt is counted before the password is checked. */
 export async function anmelden(_previous: AuthFormState, formData: FormData): Promise<AuthFormState> {
   const raw = { email: text(formData, 'email'), password: text(formData, 'password') }
   const parsed = loginSchema.safeParse(raw)
@@ -77,19 +67,14 @@ export async function anmelden(_previous: AuthFormState, formData: FormData): Pr
   }
 
   const { email, password } = parsed.data
-  const source = sourceFromForwardedFor((await headers()).get('x-forwarded-for'))
-  const keys = [loginAccountKey(email), loginSourceKey(source)]
-
-  const throttle = await checkThrottle(keys)
+  // The source is the machine the app runs on, decided in the database — never a
+  // client-supplied header (qa-report BUG-2).
+  const throttle = await consumeLoginAttempt(email)
   if (throttle === 'gesperrt') return failure('zu_viele_versuche', email)
   if (throttle === 'nicht_erreichbar') return failure('dienst_nicht_erreichbar', email)
 
   const { error } = await signInWithPassword(email, password)
-  if (error) {
-    const code = loginErrorCode(error)
-    if (code === 'falsche_zugangsdaten') await recordFailedAttempt(keys)
-    return failure(code, email)
-  }
+  if (error) return failure(loginErrorCode(error), email)
 
   await resetOwnThrottle()
   redirect('/')

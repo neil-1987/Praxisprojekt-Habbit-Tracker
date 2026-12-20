@@ -31,6 +31,17 @@ describe('signupSchema', () => {
     expect(result.success).toBe(true)
   })
 
+  it('rejects a password longer than 72 bytes, which Supabase would refuse (qa-report BUG-5)', () => {
+    const long = 'a'.repeat(73)
+    const result = signupSchema.safeParse({ email: 'a@b.de', password: long, passwordRepeat: long })
+    expect(result.success).toBe(false)
+    expect(fieldErrors(result).password).toMatch(/höchstens 72 Zeichen/)
+    const umlauts = 'ä'.repeat(37) // 74 bytes
+    expect(signupSchema.safeParse({ email: 'a@b.de', password: umlauts, passwordRepeat: umlauts }).success).toBe(false)
+    const max = 'a'.repeat(72)
+    expect(signupSchema.safeParse({ email: 'a@b.de', password: max, passwordRepeat: max }).success).toBe(true)
+  })
+
   it('rejects a mismatching repeat on the repeat field (AC-3)', () => {
     const result = signupSchema.safeParse({ email: 'a@b.de', password: 'geheim123', passwordRepeat: 'geheim124' })
     expect(result.success).toBe(false)

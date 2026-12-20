@@ -11,6 +11,7 @@ import { Button } from '@/components/ui/button'
 import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import { registrieren, type AuthFormState } from '../auth.actions'
+import { formErrorMessage } from '../auth.rules'
 import { PASSWORD_MIN_LENGTH, signupSchema } from '../auth.schema'
 
 type Values = z.input<typeof signupSchema>
@@ -43,7 +44,7 @@ export function SignupForm() {
   const emailError = errors.email?.message ?? state.fieldErrors?.email
   const passwordError = errors.password?.message ?? state.fieldErrors?.password
   const repeatError = errors.passwordRepeat?.message ?? state.fieldErrors?.passwordRepeat
-  const formError = state.code && state.code !== 'ungueltige_eingabe' ? state.message : undefined
+  const formError = formErrorMessage(state)
 
   return (
     <form onSubmit={onSubmit} method="post" noValidate className="space-y-5">

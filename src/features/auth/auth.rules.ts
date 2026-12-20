@@ -11,7 +11,7 @@ export type AuthResultCode =
   | 'loeschen_fehlgeschlagen'
 
 export const AUTH_MESSAGES: Record<AuthResultCode, string> = {
-  ungueltige_eingabe: 'Bitte prüfe deine Eingaben.',
+  ungueltige_eingabe: 'Diese Eingabe wurde nicht angenommen. Bitte prüfe E-Mail-Adresse und Passwort.',
   // AC-8: identical for unknown address and wrong password.
   falsche_zugangsdaten: 'E-Mail oder Passwort ist falsch.',
   email_vergeben: 'Die Registrierung ist mit dieser E-Mail-Adresse nicht möglich. Hast du schon ein Konto?',
@@ -22,20 +22,20 @@ export const AUTH_MESSAGES: Record<AuthResultCode, string> = {
   loeschen_fehlgeschlagen: 'Dein Konto konnte nicht gelöscht werden. Es wurde nichts gelöscht, bitte versuche es erneut.',
 }
 
-export type ThrottleKey = `login-konto:${string}` | `login-quelle:${string}`
-
-export function loginAccountKey(normalizedEmail: string): ThrottleKey {
-  return `login-konto:${normalizedEmail}`
-}
-
-export function loginSourceKey(ip: string): ThrottleKey {
-  return `login-quelle:${ip}`
-}
-
-/** First address in an x-forwarded-for header, or a fixed fallback for local requests. */
-export function sourceFromForwardedFor(header: string | null): string {
-  const first = header?.split(',')[0]?.trim()
-  return first ? first : 'lokal'
+/**
+ * The message shown above a form. Invalid input is normally explained at the fields; only when
+ * no field explains it (e.g. Supabase refused the input) does the form show the general message,
+ * so a refusal is never silent (qa-report BUG-5).
+ */
+export function formErrorMessage(state: {
+  code?: AuthResultCode
+  message?: string
+  fieldErrors?: Partial<Record<string, string>>
+}): string | undefined {
+  if (!state.code) return undefined
+  const explainedAtFields = Object.values(state.fieldErrors ?? {}).some(Boolean)
+  if (state.code === 'ungueltige_eingabe' && explainedAtFields) return undefined
+  return state.message ?? AUTH_MESSAGES[state.code]
 }
 
 /** Minimal shape of an error coming back from Supabase Auth. */

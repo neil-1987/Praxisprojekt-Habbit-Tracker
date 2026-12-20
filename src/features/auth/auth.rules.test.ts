@@ -1,12 +1,4 @@
-import {
-  AUTH_MESSAGES,
-  loginAccountKey,
-  loginErrorCode,
-  loginSourceKey,
-  noticeReason,
-  signupErrorCode,
-  sourceFromForwardedFor,
-} from './auth.rules'
+import { AUTH_MESSAGES, formErrorMessage, loginErrorCode, noticeReason, signupErrorCode } from './auth.rules'
 
 describe('loginErrorCode', () => {
   it('answers unknown address and wrong password identically (AC-8)', () => {
@@ -44,16 +36,23 @@ describe('signupErrorCode', () => {
   })
 })
 
-describe('throttle keys', () => {
-  it('builds per-account and per-source keys', () => {
-    expect(loginAccountKey('max@example.de')).toBe('login-konto:max@example.de')
-    expect(loginSourceKey('203.0.113.7')).toBe('login-quelle:203.0.113.7')
+describe('formErrorMessage (qa-report BUG-5)', () => {
+  it('shows a Supabase refusal that no field explains', () => {
+    const state = { code: signupErrorCode({ code: 'weak_password', status: 422 }), message: AUTH_MESSAGES.ungueltige_eingabe }
+    expect(state.code).toBe('ungueltige_eingabe')
+    expect(formErrorMessage(state)).toBe(AUTH_MESSAGES.ungueltige_eingabe)
+    expect(formErrorMessage({ code: 'ungueltige_eingabe', fieldErrors: {} })).toBe(AUTH_MESSAGES.ungueltige_eingabe)
   })
 
-  it('takes the first forwarded address, or "lokal"', () => {
-    expect(sourceFromForwardedFor('203.0.113.7, 10.0.0.1')).toBe('203.0.113.7')
-    expect(sourceFromForwardedFor(null)).toBe('lokal')
-    expect(sourceFromForwardedFor('  ')).toBe('lokal')
+  it('leaves invalid input to the field messages when a field explains it (AC-2, AC-4)', () => {
+    expect(formErrorMessage({ code: 'ungueltige_eingabe', fieldErrors: { password: 'zu kurz' } })).toBeUndefined()
+  })
+
+  it('shows every other result and nothing before the first submit', () => {
+    expect(formErrorMessage({ code: 'falsche_zugangsdaten', message: 'E-Mail oder Passwort ist falsch.' })).toBe(
+      'E-Mail oder Passwort ist falsch.',
+    )
+    expect(formErrorMessage({})).toBeUndefined()
   })
 })
 

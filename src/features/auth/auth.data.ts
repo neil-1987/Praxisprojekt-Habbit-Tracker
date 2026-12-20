@@ -1,7 +1,7 @@
 import 'server-only'
 import type { User } from '@supabase/supabase-js'
 import { createClient } from '@/lib/supabase/server'
-import type { AuthErrorLike, ThrottleKey } from './auth.rules'
+import type { AuthErrorLike } from './auth.rules'
 
 /**
  * The signed-in user, verified with the Auth server (not just the cookie), or null.
@@ -19,33 +19,24 @@ export async function getCurrentUser(): Promise<User | null> {
 
 export type ThrottleState = 'frei' | 'gesperrt' | 'nicht_erreichbar'
 
-/** Blocked if any of the keys is blocked. Unreachable counters fail closed (design.md). */
-export async function checkThrottle(keys: ThrottleKey[]): Promise<ThrottleState> {
+/**
+ * Count this sign-in attempt for the account and the source, in one database step, BEFORE
+ * the password is checked (AC-9, qa-report BUG-1). Parallel attempts cannot slip past the
+ * limit because the counting itself decides. Unreachable counters fail closed (design.md).
+ */
+export async function consumeLoginAttempt(normalizedEmail: string): Promise<ThrottleState> {
   try {
     const supabase = await createClient()
-    const results = await Promise.all(keys.map((key) => supabase.rpc('throttle_check', { p_key: key })))
-    for (const { data, error } of results) {
-      if (error) return 'nicht_erreichbar'
-      const row = Array.isArray(data) ? data[0] : data
-      if (row?.blocked) return 'gesperrt'
-    }
-    return 'frei'
+    const { data, error } = await supabase.rpc('throttle_login_attempt', { p_email: normalizedEmail })
+    if (error) return 'nicht_erreichbar'
+    const row = Array.isArray(data) ? data[0] : data
+    return row?.blocked ? 'gesperrt' : 'frei'
   } catch {
     return 'nicht_erreichbar'
   }
 }
 
-/** Count one failed sign-in on every key. Failures here must not hide the sign-in result. */
-export async function recordFailedAttempt(keys: ThrottleKey[]): Promise<void> {
-  try {
-    const supabase = await createClient()
-    await Promise.all(keys.map((key) => supabase.rpc('throttle_record_failure', { p_key: key })))
-  } catch {
-    // The attempt was already refused; a missing count only weakens the next check.
-  }
-}
-
-/** After a successful sign-in: clear the caller's own per-account counter. */
+/** After a successful sign-in: clear the own account counter and give the attempt back to the source counter. */
 export async function resetOwnThrottle(): Promise<void> {
   try {
     const supabase = await createClient()

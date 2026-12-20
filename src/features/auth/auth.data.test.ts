@@ -8,42 +8,31 @@ vi.mock('@/lib/supabase/server', () => ({
   createClient: async () => ({ rpc, auth: { getUser } }),
 }))
 
-const { checkThrottle, deleteOwnAccount, getCurrentUser, recordFailedAttempt } = await import('./auth.data')
+const { consumeLoginAttempt, deleteOwnAccount, getCurrentUser } = await import('./auth.data')
 
 beforeEach(() => {
   rpc.mockReset()
   getUser.mockReset()
 })
 
-describe('checkThrottle (AC-9)', () => {
-  it('is free when no key is blocked', async () => {
+describe('consumeLoginAttempt (AC-9, qa-report BUG-1/BUG-2)', () => {
+  it('counts the attempt in one database call that only takes the e-mail', async () => {
     rpc.mockResolvedValue({ data: [{ blocked: false, retry_after_seconds: 0 }], error: null })
-    expect(await checkThrottle(['login-konto:a@b.de', 'login-quelle:lokal'])).toBe('frei')
-    expect(rpc).toHaveBeenCalledWith('throttle_check', { p_key: 'login-konto:a@b.de' })
-    expect(rpc).toHaveBeenCalledWith('throttle_check', { p_key: 'login-quelle:lokal' })
+    expect(await consumeLoginAttempt('a@b.de')).toBe('frei')
+    expect(rpc).toHaveBeenCalledTimes(1)
+    expect(rpc).toHaveBeenCalledWith('throttle_login_attempt', { p_email: 'a@b.de' })
   })
 
-  it('is blocked when one key is blocked', async () => {
-    rpc
-      .mockResolvedValueOnce({ data: [{ blocked: true, retry_after_seconds: 600 }], error: null })
-      .mockResolvedValueOnce({ data: [{ blocked: false, retry_after_seconds: 0 }], error: null })
-    expect(await checkThrottle(['login-konto:a@b.de', 'login-quelle:lokal'])).toBe('gesperrt')
+  it('is blocked when the counting step says so', async () => {
+    rpc.mockResolvedValue({ data: [{ blocked: true, retry_after_seconds: 600 }], error: null })
+    expect(await consumeLoginAttempt('a@b.de')).toBe('gesperrt')
   })
 
-  it('fails closed when the counter cannot be read (EC-2)', async () => {
+  it('fails closed when the counter cannot be reached (EC-2)', async () => {
     rpc.mockResolvedValue({ data: null, error: { message: 'fetch failed' } })
-    expect(await checkThrottle(['login-konto:a@b.de'])).toBe('nicht_erreichbar')
+    expect(await consumeLoginAttempt('a@b.de')).toBe('nicht_erreichbar')
     rpc.mockRejectedValue(new TypeError('fetch failed'))
-    expect(await checkThrottle(['login-konto:a@b.de'])).toBe('nicht_erreichbar')
-  })
-})
-
-describe('recordFailedAttempt', () => {
-  it('counts on every key', async () => {
-    rpc.mockResolvedValue({ data: null, error: null })
-    await recordFailedAttempt(['login-konto:a@b.de', 'login-quelle:lokal'])
-    expect(rpc).toHaveBeenCalledTimes(2)
-    expect(rpc).toHaveBeenCalledWith('throttle_record_failure', { p_key: 'login-konto:a@b.de' })
+    expect(await consumeLoginAttempt('a@b.de')).toBe('nicht_erreichbar')
   })
 })
 

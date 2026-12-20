@@ -11,6 +11,7 @@ import { Button } from '@/components/ui/button'
 import { Field, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import { anmelden, type AuthFormState } from '../auth.actions'
+import { formErrorMessage } from '../auth.rules'
 import { loginSchema } from '../auth.schema'
 
 type Values = z.input<typeof loginSchema>
@@ -41,7 +42,7 @@ export function LoginForm() {
 
   const emailError = form.formState.errors.email?.message ?? state.fieldErrors?.email
   const passwordError = form.formState.errors.password?.message ?? state.fieldErrors?.password
-  const formError = state.code && state.code !== 'ungueltige_eingabe' ? state.message : undefined
+  const formError = formErrorMessage(state)
 
   return (
     <form onSubmit={onSubmit} method="post" noValidate className="space-y-5">
