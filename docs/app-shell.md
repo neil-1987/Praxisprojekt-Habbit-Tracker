@@ -17,6 +17,7 @@ PROJ-1 wird zuerst gebaut und legt eine einfache geschützte Startseite mit Abme
 | Bereich | Was der Nutzer dort tut | Sichtbar für | Besitzendes Feature |
 |---------|-------------------------|--------------|---------------------|
 | Registrieren / Anmelden | Konto anlegen, einloggen | nur Abgemeldete | PROJ-1 |
+| Datenschutz (`/datenschutz`) | Datenschutzhinweis lesen | alle, angemeldet und abgemeldet | PROJ-1 |
 | Dashboard (Startseite nach Login) | heute offene Gewohnheiten, abhaken, Streak, Woche, Gewohnheiten verwalten, Wetterkarte | nur Angemeldete | PROJ-3 (Wetterkarte: PROJ-2) |
 | Einstellungen | Wohnort festlegen, Konto löschen | nur Angemeldete | PROJ-1 (Seite und „Konto löschen“), PROJ-2 (Wohnort) |
 
@@ -37,7 +38,7 @@ PROJ-1 wird zuerst gebaut und legt eine einfache geschützte Startseite mit Abme
 
 ## Zustände nach Anmeldung
 
-- **Abgemeldet:** nur Anmelden und Registrieren, ohne Kopfzeile. Jede andere Adresse leitet zur Anmeldung um.
+- **Abgemeldet:** nur Anmelden (`/anmelden`), Registrieren (`/registrieren`) und Datenschutz, ohne Kopfzeile, als zentrierte Karte. Jede andere Adresse leitet zur Anmeldung um.
 - **Angemeldet:** Kopfzeile, Dashboard und Einstellungen. Wer die Anmelde- oder Registrierungsseite aufruft, landet auf dem Dashboard.
 - **Rollen:** keine
 
@@ -47,6 +48,10 @@ _Wird von `/architecture` ergänzt, sobald die Dateien feststehen._
 
 | Komponente | Datei | Zweck |
 |------------|-------|-------|
+| Torwache | `src/proxy.ts` (+ `src/lib/supabase/proxy.ts`) | leitet nach Anmeldestatus um, frischt die Sitzung auf (PROJ-1) |
+| Layout öffentlich | `src/app/(auth)/layout.tsx` | zentrierte Karte für Anmelden und Registrieren (PROJ-1) |
+| Layout geschützt | `src/app/(app)/layout.tsx` | prüft den Nutzer, Rahmen für alle geschützten Seiten. Die Kopfzeile kommt in PROJ-3 hinzu. |
+| Abmelden-Knopf | `src/features/auth/components/logout-button.tsx` | wird von der Kopfzeile in PROJ-3 wiederverwendet (PROJ-1) |
 | Kopfzeile | _festgelegt in PROJ-3 `design.md`_ | Logo, Einstellungen, Abmelden |
 
 ---
