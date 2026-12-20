@@ -32,6 +32,7 @@ PROJ-1 wird zuerst gebaut und legt eine einfache geschützte Startseite mit Abme
 
 - **Seitenkopf:** Titel, darunter ein kurzer Untertitel (z. B. Datum und „2 noch offen“), rechts die eine Hauptaktion
 - **Laden:** Platzhalter-Balken (`Skeleton`) an der Stelle der Karte, die lädt. Der Rest der Seite ist schon da.
+- **Eine primäre Aktion:** Ist die Seite leer, trägt der Leer-Zustand den primären Button, und die Hauptaktion im Seitenkopf entfällt (PROJ-3).
 - **Leer:** Symbol, ein Satz, primärer Button
 - **Fehler:** Hinweisbox mit „Erneut versuchen“ in der betroffenen Karte. Ein Fehler in einer Karte (z. B. Wetter) lässt die anderen unberührt.
 - **Rückmeldung:** kurze Toast-Meldung unten, z. B. „Gewohnheit gelöscht“
@@ -50,9 +51,10 @@ _Wird von `/architecture` ergänzt, sobald die Dateien feststehen._
 |------------|-------|-------|
 | Torwache | `src/proxy.ts` (+ `src/lib/supabase/proxy.ts`) | leitet nach Anmeldestatus um, frischt die Sitzung auf (PROJ-1) |
 | Layout öffentlich | `src/app/(auth)/layout.tsx` | zentrierte Karte für Anmelden und Registrieren (PROJ-1) |
-| Layout geschützt | `src/app/(app)/layout.tsx` | prüft den Nutzer, Rahmen für alle geschützten Seiten. Die Kopfzeile kommt in PROJ-3 hinzu. |
+| Layout geschützt | `src/app/(app)/layout.tsx` | prüft den Nutzer, Rahmen für alle geschützten Seiten, bindet die Kopfzeile ein |
 | Abmelden-Knopf | `src/features/auth/components/logout-button.tsx` | wird von der Kopfzeile in PROJ-3 wiederverwendet (PROJ-1) |
-| Kopfzeile | _festgelegt in PROJ-3 `design.md`_ | Logo, Einstellungen, Abmelden |
+| Kopfzeile | `src/app/(app)/_components/app-header.tsx`, eingebunden in `src/app/(app)/layout.tsx` | Logo → Dashboard, rechts „Einstellungen“ und „Abmelden“, auf allen geschützten Seiten (PROJ-3) |
+| Dashboard | `src/app/(app)/page.tsx` + `src/features/habits/components/` | Seitenkopf „Heute“, Gewohnheitskarte. PROJ-2 setzt die Wetterkarte über die Gewohnheitskarte. |
 
 ---
 
