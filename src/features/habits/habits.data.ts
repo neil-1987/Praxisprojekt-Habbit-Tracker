@@ -1,22 +1,13 @@
 import 'server-only'
 import { createClient } from '@/lib/supabase/server'
 import type { HabitInput, HabitUpdate } from './habits.schema'
-import { dayInBerlin, type HabitResultCode, type IsoDay } from './habits.rules'
+import { dayInBerlin, type Habit, type HabitResultCode } from './habits.rules'
 
 /**
  * Server-only data access for PROJ-3. Every call runs with the signed-in user's session,
  * so Row Level Security decides what is visible and changeable (AC-11). Database errors
  * become result codes here; nothing raw leaves this module.
  */
-
-export type Habit = {
-  id: string
-  name: string
-  isOutdoor: boolean
-  /** Day of creation in Europe/Berlin — days before it count for nothing (EC-7). */
-  createdOn: IsoDay
-  completedDays: IsoDay[]
-}
 
 type HabitRow = {
   id: string

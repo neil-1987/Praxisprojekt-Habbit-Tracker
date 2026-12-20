@@ -1,38 +1,26 @@
 import type { Metadata } from 'next'
-import Link from 'next/link'
-import { SettingsIcon } from 'lucide-react'
-import { buttonVariants } from '@/components/ui/button'
-import { Card, CardContent } from '@/components/ui/card'
-import { getCurrentUser } from '@/features/auth/auth.data'
-import { LogoutButton } from '@/features/auth/components/logout-button'
+import { listHabitsWithCompletions } from '@/features/habits/habits.data'
+import { dayInBerlin } from '@/features/habits/habits.rules'
+import { DashboardHeader } from '@/features/habits/components/dashboard-header'
+import { HabitList } from '@/features/habits/components/habit-list'
+import { HabitsError } from '@/features/habits/components/habits-error'
 
-export const metadata: Metadata = { title: 'Start · Habit-Tracker' }
+export const metadata: Metadata = { title: 'Heute · Habit-Tracker' }
 
-/** Placeholder start page (PROJ-1). PROJ-3 turns this into the dashboard. */
-export default async function StartPage() {
-  const user = await getCurrentUser()
+/** Dashboard (PROJ-3): today's habits, check-off, streak and week (AC-1, AC-2, EC-3). */
+export default async function DashboardPage() {
+  // "Today" is decided once per request, in Europe/Berlin (AC-9, EC-6).
+  const today = dayInBerlin(new Date())
+  const result = await listHabitsWithCompletions()
 
-  return (
-    <div className="space-y-6">
-      <header className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h1 className="text-3xl font-semibold tracking-tight">Willkommen</h1>
-          <p className="text-sm text-muted-foreground">Angemeldet als {user?.email}</p>
-        </div>
-        <div className="flex items-center gap-2">
-          <Link href="/einstellungen" className={buttonVariants({ variant: 'secondary', className: 'h-10' })}>
-            <SettingsIcon aria-hidden />
-            Einstellungen
-          </Link>
-          <LogoutButton />
-        </div>
-      </header>
+  if (!result.ok) {
+    return (
+      <div className="space-y-6">
+        <DashboardHeader today={today} />
+        <HabitsError />
+      </div>
+    )
+  }
 
-      <Card>
-        <CardContent className="py-6 text-muted-foreground">
-          Hier erscheinen bald deine Gewohnheiten, deine Streak und das Wetter.
-        </CardContent>
-      </Card>
-    </div>
-  )
+  return <HabitList habits={result.habits} today={today} />
 }

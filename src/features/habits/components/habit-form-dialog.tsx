@@ -40,7 +40,7 @@ export function HabitFormDialog({ open, onOpenChange, habit }: Props) {
 }
 
 function HabitForm({
-  habit,
+  habit: habitProp,
   onDone,
   onPendingChange,
 }: {
@@ -48,6 +48,8 @@ function HabitForm({
   onDone: () => void
   onPendingChange: (pending: boolean) => void
 }) {
+  // Held from the moment of opening, so the title does not flip while the dialog animates out.
+  const [habit] = useState(habitProp)
   const [pending, startTransition] = useTransition()
   const [formError, setFormError] = useState<string | null>(null)
   const form = useForm<Values, unknown, z.output<typeof habitInputSchema>>({

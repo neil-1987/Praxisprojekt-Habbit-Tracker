@@ -10,6 +10,16 @@ export const HABIT_LIMIT = 20
 
 export type IsoDay = string
 
+/** A habit as the dashboard shows it. */
+export type Habit = {
+  id: string
+  name: string
+  isOutdoor: boolean
+  /** Day of creation in Europe/Berlin — days before it count for nothing (EC-7). */
+  createdOn: IsoDay
+  completedDays: IsoDay[]
+}
+
 const berlinDay = new Intl.DateTimeFormat('en-CA', {
   timeZone: TIME_ZONE,
   year: 'numeric',

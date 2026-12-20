@@ -217,3 +217,12 @@ Keine. Die Migration wird wie in PROJ-1 mit `supabase db push` auf das eine Clou
 ## Open Questions
 
 - [ ] keine
+
+## Notizen aus `/build`
+
+- **Gebaut ohne Sub-Agenten:** Die `[P]`-Aufgaben liefen nacheinander in einem Kontext, wie bei PROJ-1. Ebenen, Dateigrenzen und Prüfungen sind dieselben wie geplant.
+- **Typ `Habit` liegt in `habits.rules.ts`** statt in `habits.data.ts`. So importieren Browser-Komponenten nichts aus dem `server-only`-Modul, auch keinen Typ. Die Data-Schicht nutzt denselben Typ.
+- **Ladezustand `src/app/(app)/loading.tsx`** gilt für alle geschützten Seiten, also auch kurz für die Einstellungen. Er zeigt deshalb nur einen neutralen Seitenkopf und eine Karte mit Platzhalterzeilen.
+- **Kopfzeile mobil:** Unter 640 px zeigt der Link „Einstellungen“ nur das Symbol. Der Name bleibt für Screenreader erhalten. „Abmelden“ zeigt immer den Text.
+- **Formular im Dialog:** Das Formular steckt in einer inneren Komponente, die bei jedem Öffnen neu startet. Ein Zurücksetzen per Effect entfällt damit.
+- **Ablehnungs-Code der Obergrenze:** Der Trigger meldet SQLSTATE `HT001`, die Data-Schicht übersetzt ihn in `obergrenze_erreicht`.

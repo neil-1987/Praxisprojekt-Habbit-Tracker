@@ -32,7 +32,7 @@
 
 ## Ebene 5 — Dashboard zusammensetzen
 
-- [ ] T12  Liste mit sofortiger Anzeige (`useOptimistic`, Rücksprung bei Fehler), Gewohnheitszeile mit Checkbox, Chip „Draußen“, Streak, Wochenreihe und Menü, Seitenkopf mit Datum, Live-Zähler und Grenze 20, Dashboard-Seite (ersetzt den Platzhalter) und Ladezustand  · files: src/features/habits/components/habit-list.tsx, src/features/habits/components/habit-row.tsx, src/features/habits/components/dashboard-header.tsx, src/app/(app)/page.tsx, src/app/(app)/loading.tsx  · → AC-1, AC-2, AC-5, AC-8, EC-1, EC-2, EC-3, EC-5
+- [x] T12  Liste mit sofortiger Anzeige (`useOptimistic`, Rücksprung bei Fehler), Gewohnheitszeile mit Checkbox, Chip „Draußen“, Streak, Wochenreihe und Menü, Seitenkopf mit Datum, Live-Zähler und Grenze 20, Dashboard-Seite (ersetzt den Platzhalter) und Ladezustand  · files: src/features/habits/components/habit-list.tsx, src/features/habits/components/habit-row.tsx, src/features/habits/components/dashboard-header.tsx, src/app/(app)/page.tsx, src/app/(app)/loading.tsx  · → AC-1, AC-2, AC-5, AC-8, EC-1, EC-2, EC-3, EC-5
 
 ## Parallelisierung
 
