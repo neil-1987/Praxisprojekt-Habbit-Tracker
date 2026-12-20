@@ -26,7 +26,7 @@
 
 ## Ebene 3 — Server Actions
 
-- [ ] T12  Server Actions `registrieren`, `anmelden`, `abmelden`, `kontoLoeschen` (Schema erneut prüfen, Bremse vor der Passwortprüfung, Weiterleitungen), samt Tests  · files: src/features/auth/auth.actions.ts, src/features/auth/auth.actions.test.ts  · → AC-1, AC-5, AC-7, AC-8, AC-9, AC-10, AC-14, AC-18, EC-1, EC-2, EC-5
+- [x] T12  Server Actions `registrieren`, `anmelden`, `abmelden`, `kontoLoeschen` (Schema erneut prüfen, Bremse vor der Passwortprüfung, Weiterleitungen), samt Tests  · files: src/features/auth/auth.actions.ts, src/features/auth/auth.actions.test.ts  · → AC-1, AC-5, AC-7, AC-8, AC-9, AC-10, AC-14, AC-18, EC-1, EC-2, EC-5
 
 ## Ebene 4 — Oberfläche
 
