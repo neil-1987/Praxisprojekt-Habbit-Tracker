@@ -16,7 +16,7 @@
 - [x] T5 [P]  App-weites Design: Farb-Tokens, Radius und Schrift aus `docs/design-system.md`, `lang="de"`, dunkler Modus nach System, Toast-Ausgabe  · files: src/app/globals.css, src/app/layout.tsx, src/components/theme-provider.tsx  · → AC-1, AC-7
 - [ ] T6 [user]  E-Mail-Bestätigung ausschalten  · where: Supabase → Authentication → Sign In / Providers → Email → „Confirm email“ = aus  · → AC-1
 - [ ] T7 [user]  Mindestlänge Passwort setzen  · where: Supabase → Authentication → Sign In / Providers → Email → „Minimum password length“ = 8  · → AC-2
-- [ ] T8 [user]  Migrationen in die Supabase-Datenbank übertragen (fragt nach dem Datenbank-Passwort)  · where: Terminal im Projektordner → `npx supabase db push`  · → AC-6, AC-9, AC-10, AC-16, AC-17, AC-18, AC-21
+- [ ] T8 [user]  Migrationen in die Supabase-Datenbank übertragen (fragt nach dem Datenbank-Passwort)  · where: Terminal im Projektordner → `npx supabase db push --remote` (ohne `--remote` zielt die CLI auf einen lokalen Docker-Stack)  · → AC-6, AC-9, AC-10, AC-16, AC-17, AC-18, AC-21
 - [ ] T9 [user]  Registrierungsbremse aktivieren (erst nach T8)  · where: Supabase → Authentication → Hooks → „Before User Created“ → Postgres → Funktion `public.hook_signup_throttle`  · → AC-10
 
 ## Ebene 2 — Server-Grundlagen
