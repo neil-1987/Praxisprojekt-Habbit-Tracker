@@ -244,3 +244,14 @@ Keine. Die Migration wird wie bisher mit `supabase db push` auf das eine Cloud-P
 ## Open Questions
 
 - [ ] keine
+
+## Notizen aus `/build`
+
+- **Gebaut ohne Sub-Agenten:** Die `[P]`-Aufgaben liefen nacheinander in einem Kontext, wie bei PROJ-1 und PROJ-3. Ebenen, Dateigrenzen und Prüfungen blieben wie geplant.
+- **Symbol im Wetterhinweis:** Die Box zeigt ein neutrales Info-Symbol statt CloudRain bzw. Snowflake. Die Anschlussstelle `outdoorNotice` liefert laut Design nur einen Text, und das Feature `habits` soll die Hinweisart nicht kennen. Der Text sagt, ob Regen, Frost oder beides angesagt ist.
+- **Lesen ohne zusätzlichen Nutzerfilter:** `wohnortLesen` verlässt sich wie `habits.data` allein auf RLS, die höchstens die eigene Profilzeile liefert. Für einen zusätzlichen Filter müsste die Seite die Sitzung ein zweites Mal beim Auth-Server prüfen. Schreiben filtert zusätzlich nach der Nutzer-ID aus der Sitzung der Action.
+- **„−0°“:** Ein Template-String gibt −0 ohnehin als „0“ aus, eine Sonderbehandlung ist überflüssig. Der Test sichert das Verhalten trotzdem ab.
+- **Tests mit `use()`:** React 19 löst ein nachgeliefertes Versprechen in Tests nur innerhalb von `act()` auf. Die Komponenten-Tests rendern deshalb mit `await act(...)`.
+- **Abschnitt „Wohnort“:** Die Komponente ist mit dem gespeicherten Ort als `key` eingebunden. Nach Speichern oder Entfernen startet sie daher frisch, ohne alte Trefferliste.
+- **Wetterkarte:** Sie hat die Rolle „region“ mit dem Namen „Wetter in [Ort]“, damit Screenreader sie als eigenen Bereich ansagen.
+

@@ -31,8 +31,8 @@
 
 ## Ebene 5 — Seiten zusammensetzen
 
-- [ ] T11 [P]  Abschnitt „Wohnort“ (Client): Suchformular mit react-hook-form + Schema, Trefferliste (bis 5, zweizeilig), „Kein Ort gefunden …“, Meldung bei nicht erreichbarer Ortssuche, gespeicherter Ort mit „Ändern“ / „Entfernen“, „Abbrechen“ im Ändern-Modus, Toasts, Fehler beim Aufruf abgefangen (`unstable_rethrow` zuerst); Einbindung über „Konto“ in den Einstellungen inkl. Alert, wenn der Wohnort nicht geladen werden kann  · files: src/features/weather/components/home-location-section.tsx, src/app/(app)/einstellungen/page.tsx  · → AC-1, AC-2, AC-3, AC-4, AC-5, EC-1, EC-2, EC-3, EC-4
-- [ ] T12 [P]  Dashboard: `dashboardWetterLaden()` zuerst ohne `await` starten, Hinweistext-Versprechen ableiten, Gewohnheiten wie bisher laden, `WeatherCard` in `Suspense` mit Skeleton als `weather` und das Versprechen als `outdoorNotice` an `HabitList`; im Fehlerzweig der Gewohnheiten dieselbe Wetterkarte zwischen Seitenkopf und `HabitsError`  · files: src/app/(app)/page.tsx  · → AC-6, AC-7, AC-8, AC-9, AC-10, AC-11, EC-9, EC-10
+- [x] T11 [P]  Abschnitt „Wohnort“ (Client): Suchformular mit react-hook-form + Schema, Trefferliste (bis 5, zweizeilig), „Kein Ort gefunden …“, Meldung bei nicht erreichbarer Ortssuche, gespeicherter Ort mit „Ändern“ / „Entfernen“, „Abbrechen“ im Ändern-Modus, Toasts, Fehler beim Aufruf abgefangen (`unstable_rethrow` zuerst); Einbindung über „Konto“ in den Einstellungen inkl. Alert, wenn der Wohnort nicht geladen werden kann  · files: src/features/weather/components/home-location-section.tsx, src/app/(app)/einstellungen/page.tsx  · → AC-1, AC-2, AC-3, AC-4, AC-5, EC-1, EC-2, EC-3, EC-4
+- [x] T12 [P]  Dashboard: `dashboardWetterLaden()` zuerst ohne `await` starten, Hinweistext-Versprechen ableiten, Gewohnheiten wie bisher laden, `WeatherCard` in `Suspense` mit Skeleton als `weather` und das Versprechen als `outdoorNotice` an `HabitList`; im Fehlerzweig der Gewohnheiten dieselbe Wetterkarte zwischen Seitenkopf und `HabitsError`  · files: src/app/(app)/page.tsx  · → AC-6, AC-7, AC-8, AC-9, AC-10, AC-11, EC-9, EC-10
 
 ## Parallelisierung
 
