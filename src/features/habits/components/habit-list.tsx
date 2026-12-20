@@ -1,6 +1,6 @@
 'use client'
 
-import { startTransition, useOptimistic, useState } from 'react'
+import { startTransition, useOptimistic, useState, type ReactNode } from 'react'
 import { unstable_rethrow } from 'next/navigation'
 import { toast } from 'sonner'
 import { Card, CardContent } from '@/components/ui/card'
@@ -19,8 +19,20 @@ type Toggle = { habitId: string; erledigt: boolean }
  * week dot and the open counter — before the server answers (AC-8). If saving fails, the
  * optimistic state falls back to the server's and the box jumps back (EC-2). Rows keep their
  * place: the order is always the order of creation (AC-1).
+ * `weather` sits between the page head and the habit card, `outdoorNotice` is the hint for open
+ * outdoor habits — both optional attach points for PROJ-2, wired in by the dashboard page.
  */
-export function HabitList({ habits, today }: { habits: Habit[]; today: IsoDay }) {
+export function HabitList({
+  habits,
+  today,
+  weather,
+  outdoorNotice,
+}: {
+  habits: Habit[]
+  today: IsoDay
+  weather?: ReactNode
+  outdoorNotice?: Promise<string | null>
+}) {
   const [shown, applyToggle] = useOptimistic(habits, (current: Habit[], { habitId, erledigt }: Toggle) =>
     current.map((habit) => {
       if (habit.id !== habitId) return habit
@@ -53,6 +65,8 @@ export function HabitList({ habits, today }: { habits: Habit[]; today: IsoDay })
     <div className="space-y-6">
       <DashboardHeader today={today} counts={openCount(shown, today)} onCreate={shown.length > 0 ? openCreate : undefined} />
 
+      {weather}
+
       <Card>
         <CardContent>
           {shown.length === 0 ? (
@@ -67,6 +81,7 @@ export function HabitList({ habits, today }: { habits: Habit[]; today: IsoDay })
                   onToggle={(erledigt) => toggle(habit.id, erledigt)}
                   onEdit={() => setEditing(habit)}
                   onDelete={() => setDeleting(habit)}
+                  outdoorNotice={outdoorNotice}
                 />
               ))}
             </ul>

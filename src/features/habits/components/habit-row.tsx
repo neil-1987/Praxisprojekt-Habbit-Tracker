@@ -5,6 +5,7 @@ import { Checkbox } from '@/components/ui/checkbox'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
 import { cn } from '@/lib/utils'
 import { streak, type Habit, type IsoDay } from '../habits.rules'
+import { OutdoorNotice } from './outdoor-notice'
 import { WeekRow } from './week-row'
 
 type Props = {
@@ -13,10 +14,12 @@ type Props = {
   onToggle: (erledigt: boolean) => void
   onEdit: () => void
   onDelete: () => void
+  /** Hint text for open outdoor habits, e.g. the weather hint (PROJ-2). */
+  outdoorNotice?: Promise<string | null>
 }
 
 /** One habit: check-off for today, name, outdoor chip, streak, week row, menu (AC-1, AC-8). */
-export function HabitRow({ habit, today, onToggle, onEdit, onDelete }: Props) {
+export function HabitRow({ habit, today, onToggle, onEdit, onDelete, outdoorNotice }: Props) {
   const done = habit.completedDays.includes(today)
   const days = streak(habit.completedDays, today)
 
@@ -59,6 +62,12 @@ export function HabitRow({ habit, today, onToggle, onEdit, onDelete }: Props) {
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
+
+      {outdoorNotice && habit.isOutdoor && !done && (
+        <div className="w-full pl-12">
+          <OutdoorNotice notice={outdoorNotice} />
+        </div>
+      )}
 
       <div className="w-full pl-12">
         <WeekRow completedDays={habit.completedDays} createdOn={habit.createdOn} today={today} />

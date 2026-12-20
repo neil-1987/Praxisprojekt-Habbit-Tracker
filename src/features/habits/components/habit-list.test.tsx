@@ -1,7 +1,7 @@
 // Check-off when the connection drops (EC-2, qa-report BUG-1): the Server Action call itself
 // rejects — no result object comes back. The user must still see the message.
 import { beforeEach, vi } from 'vitest'
-import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 
 const erledigungSetzen = vi.fn()
 vi.mock('../habits.actions', () => ({
@@ -41,5 +41,62 @@ describe('HabitList check-off (AC-8, EC-2)', () => {
     fireEvent.click(screen.getByRole('checkbox', { name: /Lesen/ }))
 
     await waitFor(() => expect(toastError).toHaveBeenCalledWith('Diese Gewohnheit gibt es nicht mehr'))
+  })
+})
+
+// PROJ-2 attach points: the weather slot and the hint for open outdoor habits (AC-9–AC-11, EC-9).
+describe('HabitList weather attach points (PROJ-2)', () => {
+  const outdoor = { ...habit, id: '9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d', name: 'Laufen', isOutdoor: true }
+  const hint = 'Heute ist Regen angesagt – plane ein Zeitfenster oder eine Alternative.'
+
+  it('shows the weather slot between the page head and the habit list', () => {
+    render(<HabitList habits={[habit]} today="2026-12-20" weather={<section aria-label="Wetter">Wetterkarte</section>} />)
+    const weather = screen.getByRole('region', { name: 'Wetter' })
+    const heading = screen.getByRole('heading', { name: 'Heute' })
+    const list = screen.getByRole('list', { name: 'Deine Gewohnheiten' })
+    expect(heading.compareDocumentPosition(weather) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    expect(weather.compareDocumentPosition(list) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+  })
+
+  // React 19 resolves a suspended promise only inside act() in tests, hence the async act around render.
+  it('shows the hint only under open outdoor habits', async () => {
+    await act(async () => {
+      render(<HabitList habits={[habit, outdoor]} today="2026-12-20" outdoorNotice={Promise.resolve(hint)} />)
+    })
+    const notes = await screen.findAllByRole('note')
+    expect(notes).toHaveLength(1)
+    expect(notes[0]).toHaveTextContent(hint)
+  })
+
+  it('hides the hint at once on check-off', async () => {
+    erledigungSetzen.mockImplementation(() => new Promise(() => {}))
+    await act(async () => {
+      render(<HabitList habits={[outdoor]} today="2026-12-20" outdoorNotice={Promise.resolve(hint)} />)
+    })
+    await screen.findByRole('note')
+
+    fireEvent.click(screen.getByRole('checkbox', { name: /Laufen/ }))
+    await waitFor(() => expect(screen.queryByRole('note')).toBeNull())
+  })
+
+  it('shows the hint again when today is undone', async () => {
+    render(<HabitList habits={[{ ...outdoor, completedDays: ['2026-12-20'] }]} today="2026-12-20" outdoorNotice={Promise.resolve(hint)} />)
+    expect(screen.queryByRole('note')).toBeNull()
+    erledigungSetzen.mockImplementation(() => new Promise(() => {}))
+
+    fireEvent.click(screen.getByRole('checkbox', { name: /Laufen/ }))
+    expect(await screen.findByRole('note')).toHaveTextContent(hint)
+  })
+
+  it('shows nothing when there is no hint, and nothing without the attach point', async () => {
+    let unmount = () => {}
+    await act(async () => {
+      unmount = render(<HabitList habits={[outdoor]} today="2026-12-20" outdoorNotice={Promise.resolve(null)} />).unmount
+    })
+    expect(screen.queryByRole('note')).toBeNull()
+    unmount()
+
+    render(<HabitList habits={[outdoor]} today="2026-12-20" />)
+    expect(screen.queryByRole('note')).toBeNull()
   })
 })
