@@ -1,162 +1,150 @@
 # QA-Prüfbericht – PROJ-3 Gewohnheiten
 
-**Geprüft:** 2026-12-20
+**Geprüft:** 2026-12-20 (erster Lauf) · **Nachprüfung:** 2026-12-20 (nach Fix BUG-1 und BUG-2)
 **App-URL:** http://localhost:3000 (`probe.kind: http`; Dev-Server des Nutzers, der schon lief)
-**Prüfer:** QA Engineer (KI). Verifiziert von drei unabhängigen `qa-engineer`-Sub-Agenten (Abnahme, Sicherheit, Regression), die den Build nicht kannten. Zusammengeführt von der `/qa`-Sitzung.
-**Umfang:** vollständig (erster Lauf)
+**Prüfer:** QA Engineer (KI). Beide Läufe wurden von je drei unabhängigen `qa-engineer`-Sub-Agenten verifiziert (Abnahme, Sicherheit, Regression), die den Build nicht kannten. Zusammengeführt hat jeweils die `/qa`-Sitzung.
+**Umfang dieses Laufs:** Nachprüfung in voller Breite. Der Diff berührt gemeinsamen Code (Auth, Torwache, App-Shell).
 
-> Legende: `[x]` in diesem Lauf geprüft (mit Beleg) · `[ ] BUG` als fehlerhaft belegt · `[!] NICHT GEPRÜFT` in diesem Lauf nicht prüfbar (mit Grund)
+> **Umfang der Nachprüfung:** `git diff --stat 340a645..HEAD` (340a645 = Commit des ersten Berichts). Geändert hat der Fix-Commit `067ae2d` diese Produktivdateien:
+> - `src/proxy.ts`
+> - `src/lib/supabase/proxy.ts`
+> - `src/app/(app)/layout.tsx`
+> - `src/app/(app)/_components/service-unavailable.tsx` (neu)
+> - `src/features/auth/auth.data.ts`
+> - `src/features/auth/auth.rules.ts`
+> - `src/features/auth/auth.actions.ts`
+> - `src/features/auth/components/delete-account-section.tsx`
+> - `src/features/habits/habits.actions.ts`
+> - `src/features/habits/components/habit-list.tsx`
+> - `src/features/habits/components/habit-form-dialog.tsx`
+> - `src/features/habits/components/delete-habit-dialog.tsx`
+>
+> Geändert oder neu sind außerdem 5 Testdateien und `design.md`. `supabase/migrations` ist nicht im Diff, deshalb ist der Migrations-Durchlauf **übersprungen, unverändert seit 2026-12-20**. Den Production-Build hat `/build` unmittelbar vor diesem Lauf mit `npm run check` ausgeführt; `/qa` hat ihn nicht wiederholt.
+
+> Legende: `[x]` in diesem Lauf geprüft (mit Beleg) · `[ ] BUG` als fehlerhaft belegt · `[!] NICHT GEPRÜFT` in diesem Lauf nicht prüfbar (mit Grund) · **übernommen** = Ergebnis aus dem ersten Lauf, in diesem Lauf nicht erneut ausgeführt, weil der Diff die Dateien nicht berührt
 
 > **So wurde geprüft:**
-> - **Kein Browser:** Die Lanes haben die Server Actions so aufgerufen wie der Browser (`Next-Action`-Header, IDs aus `.next/dev/server/server-reference-manifest.json`). Danach haben sie das servergerenderte HTML von `/` gelesen.
-> - **Testkonten:** Insgesamt 5 Registrierungen (Abnahme 2, Sicherheit 2, Regression 1). Alle Testkonten wurden über die App wieder gelöscht.
-> - **Testlauf:** Die Suite lief einmal vor dem Fan-out (`npm test`, Log `qa-proj3-suite.log`): **10 Dateien, 98 Tests bestanden, 0 fehlgeschlagen.**
-> - **Direkter Datenbankzugriff:** Mit der Sitzung eines Nutzers gegen die Daten eines anderen braucht es den anon-Key. Den hat der Prüfer nicht. Dafür hat die Sicherheits-Lane `scripts/qa-rls-habits.mjs` geschrieben. Es ist **noch nicht ausgeführt** (siehe „Nicht geprüft“).
+> - **Testlauf:** Die Suite lief einmal vor dem Fan-out (`npm test`, Log `qa-proj3-reverify-suite.log`): **11 Dateien, 104 Tests bestanden, 0 fehlgeschlagen.**
+> - **Testkonten:** In der Nachprüfung wurden **keine Testkonten** angelegt. Alle Laufzeit-Proben liefen ohne gültige Sitzung oder mit gefälschten Sitzungscookies. Was eine echte Sitzung braucht, ist übernommen oder steht unter „Nicht geprüft“.
+> - **Prüf-Definitionen:** Kein Diff an `package.json` und an der vitest-, ESLint- oder TS-Konfiguration. `.skip`, `.only` und `.todo` kommen 0-mal vor. Eine Erwartung wurde geändert: In `auth.data.test.ts` heißt es bei einem Netzfehler jetzt „nicht erreichbar“ statt `null`. Die Prüfung „kein Nutzer“ bleibt erhalten, und die Änderung ist die freigegebene BUG-2-Änderung (SEC-08, siehe BUG-2). Abgeschwächt wurde kein Test.
 
 ## Akzeptanzkriterien
 
 #### AC-1: Dashboard mit Kopfzeile, Seitenkopf und Liste
-- [x] Kopfzeile, Seitenkopf und Liste stimmen. Beleg: Lane Abnahme, angemeldetes `GET /`.
-  - Kopfzeile: Logo `href="/"`, „Einstellungen“, „Abmelden“. Dieselbe Kopfzeile auf `/einstellungen`. Code: `src/app/(app)/_components/app-header.tsx:14-26`.
-  - Seitenkopf: `<h1>Heute</h1>`, „Sonntag, 20. Dezember · 4 von 4 noch offen“. Nach dem Abhaken aller vier steht dort „Alles erledigt“.
-  - Zeilen in Anlegereihenfolge (`habits.data.ts:38-39`), je mit Checkbox, Name, Chip „Draußen“, Streak und 7 Wochenpunkten.
+- [x] Ohne Sitzung leiten `/` und `/einstellungen` per 307 nach `/anmelden` um (`curl -D -`, Lanes Abnahme und Regression). Das Layout zeigt `children` nur bei „angemeldet“ (`src/app/(app)/layout.tsx:22`).
+- **übernommen:** Kopfzeile, Seitenkopf und Liste im angemeldeten HTML. Die Render-Logik in `habit-list.tsx:52-80` ist unverändert, der Diff betrifft nur `toggle()`.
 
 #### AC-2: Leerzustand
-- [x] Ein frisches Konto sieht „Du hast noch keine Gewohnheiten. Leg deine erste an!“ und „Erste Gewohnheit anlegen“. Im Kopf gibt es keinen zweiten primären Button. Beleg: Lane Abnahme, `GET /` (`habits-empty.tsx:8-13`).
+- **übernommen.** `habits-empty.tsx` ist nicht im Diff.
 
 #### AC-3: Anlegen
-- [x] `gewohnheitAnlegen {"name":"Joggen","isOutdoor":true}` gibt `ok`. Die Gewohnheit steht danach am Ende der Liste, offen, mit Streak 0 und Chip „Draußen“. Ein Name mit 50 Zeichen geht ebenfalls. Beleg: Lane Abnahme.
+- [x] Code und Test: `habits.actions.ts:46-51` prüft zuerst die Sitzung, dann die Eingabe (`safeParse`), dann wird angelegt. Neu ist nur der Abbruch bei einem Ausfall vor dem Parsen. Der Test „creates with the trimmed name“ ist im Suite-Log grün.
+- **übernommen:** das Anlegen zur Laufzeit mit Sitzung.
 
 #### AC-4: Prüfung des Namens
-- [x] Anlegen und Bearbeiten mit `""`, `"    "` oder 51 Zeichen geben `ungueltige_eingabe` mit „Bitte gib einen Namen ein“ bzw. „Höchstens 50 Zeichen“. Gespeichert wird nichts. Beleg: Lanes Abnahme und Sicherheit.
-  - Zusätzlich prüft die Datenbank mit CHECK (`20261221000001_habits.sql:21`).
-- [ ] BUG-5 (Low): Ein Name aus einem einzigen Zero-Width-Space wird angenommen.
-- [!] Ob die Feldmeldung im Dialog sichtbar ist: NICHT GEPRÜFT (kein Browser).
+- [x] Die Server-Prüfung ist unverändert (`habits.actions.ts:49`, `:58`). Der Formular-Zweig für Feldfehler ist erhalten (`habit-form-dialog.tsx:83-84`).
+- [ ] BUG-5 (Low, Deferred): besteht weiter.
+- [!] Feldmeldung im Dialog: NICHT GEPRÜFT (kein Browser).
 
 #### AC-5: Obergrenze 20
-- [x] Bei 20 Gewohnheiten rendert der Server `<button … disabled aria-describedby="habit-limit-hint">` und den Hinweis `<p id="habit-limit-hint">` „Maximal 20 Gewohnheiten“. Beleg: Lane Abnahme, `dashboard-header.tsx:28-36`.
-  - Im HTML steht die Zahl zwischen React-Kommentaren. Deshalb hat ein wörtlicher grep der Sicherheits-Lane den Text nicht gefunden.
-- [x] Die 21. Gewohnheit über die Action gibt `obergrenze_erreicht` mit der Meldung „Maximal 20 Gewohnheiten“. Beleg: Lanes Abnahme und Sicherheit.
+- [x] Bei `obergrenze_erreicht` bleibt der Dialog offen und zeigt einen Formularfehler (`habit-form-dialog.tsx:85-87`).
+- **übernommen:** die Laufzeit mit 20 Gewohnheiten. `dashboard-header.tsx` und der Trigger sind nicht im Diff.
 
 #### AC-6: Bearbeiten
-- [x] Bearbeiten einer heute erledigten Gewohnheit (`"  Buch lesen "`, Draußen an) gibt `ok`. Danach: Name „Buch lesen“, Draußen an, Erledigung von heute erhalten, Streak 1, Platz unverändert. Beleg: Lane Abnahme (`habits.data.ts:87`).
+- [x] Die Logik nach der Sitzungsprüfung ist unverändert (`habits.actions.ts:55-60`). Die Unit-Tests sind grün.
+- **übernommen:** die Laufzeit mit Sitzung.
 
 #### AC-7: Löschen mit Bestätigung
-- [x] Löschen gibt `ok`, die Gewohnheit ist weg. Beleg: Lane Abnahme.
-- [x] Die Erledigungen sind mitgelöscht. Indirekter Beleg: Zurücknehmen derselben ID gibt danach `nicht_gefunden`. Mechanismus: FK mit „mitlöschen“ (`habits.sql:99-100`).
-- [x] „Abbrechen“ löscht nichts, denn es ist `AlertDialogCancel` ohne Action (`delete-habit-dialog.tsx:48`).
-- [ ] BUG-6 (Low): Der Dialogtext setzt den Namen in „…“. Die Spec verlangt ‚…‘.
+- [x] Bei `ok` erscheint der Toast „Gewohnheit gelöscht“ (`delete-habit-dialog.tsx:37`). „Abbrechen“ ist unverändert.
+- [ ] BUG-6 (Low, Deferred): besteht weiter.
 - [!] Dialog und Toast im Browser: NICHT GEPRÜFT.
 
 #### AC-8: Abhaken und Zurücknehmen
-- [x] Serverseite geprüft. Beleg: Lane Abnahme.
-  - `erledigungSetzen {erledigt:true}` gibt `ok`. Danach: Checkbox an, Streak 1, Wochenpunkt So „heute, erledigt“, „1/7“, Kopf „3 von 4 noch offen“, Zeile bleibt auf Platz 1.
-  - `{erledigt:false}` setzt alles zurück.
-- [!] „Sofort ohne Neuladen“ (optimistische Anzeige, `habit-list.tsx:23-40`): NICHT GEPRÜFT (kein Browser).
+- [x] `applyToggle` läuft vor dem Await. Den Rücksprung übernimmt `useOptimistic` (`habit-list.tsx:37-47`). Neuer Test `habit-list.test.tsx`: Die Meldung des Servers wird angezeigt, der Zielzustand wird gesendet.
+- [!] „Sofort ohne Neuladen“: NICHT GEPRÜFT (kein Browser).
 
 #### AC-9: Streak-Regel
-- [x] Unit-Tests aus `habits.rules.test.ts` sind im Suite-Log grün: Mo–Mi erledigt und Do offen → 3, nach dem Do-Haken → 4, am Fr nach offenem Do → 0. Dazu Mitternacht in Berlin, die Wochengrenze und die Zeitumstellung.
-- [x] Zur Laufzeit: Streak 0 → 1 beim Abhaken und 1 → 0 beim Zurücknehmen (Lane Abnahme).
+- **übernommen.** `habits.rules.ts` ist nicht im Diff, `habits.rules.test.ts` ist im Suite-Log grün.
 
 #### AC-10: Wochenreihe
-- [x] 7 Punkte Mo–So mit Bedienhilfe-Texten („Montag: ohne Wertung“ … „Sonntag: heute, erledigt“) und „x/7 diese Woche“. Beleg: Lane Abnahme, `GET /`.
-- [x] Die Zustände „erledigt“ und „verpasst“ belegen Unit-Tests.
-- [x] Nicht anklickbar: Die Punkte sind `span role="img"` ohne Handler (`week-row.tsx:32-37`). Die Datenbank erlaubt ohnehin nur „heute“.
-- [!] Farben und Hervorhebung: NICHT GEPRÜFT (kein Browser).
+- **übernommen.** `week-row.tsx` und `habits.rules.ts` sind nicht im Diff.
 
 #### AC-11: Kein Zugriff auf fremde Gewohnheiten
-- [x] **App-Ebene** (Lanes Abnahme und Sicherheit, je zwei Konten A und B):
-  - Bs Dashboard enthält keine Daten von A, As Dashboard keine IDs von B.
-  - Mit As Sitzung gegen Bs IDs geben Bearbeiten, Löschen und Zurücknehmen `nicht_gefunden`. Bs Daten sind danach unverändert.
-- [x] Ohne Sitzung leiten alle Actions per 307 nach `/anmelden` um. Über öffentliche Routen gibt es `{}` ohne Wirkung, weil `requireUser` in jeder Action steht (`habits.actions.ts:17-20`).
-- [x] Ein gefälschtes Auth-Cookie führt zu 307 `?grund=abgelaufen`. Ein fremder `Origin` wird abgelehnt („Invalid Server Actions request“).
-- [ ] BUG-3 (Low): Abhaken einer fremden, heute erledigten Gewohnheit gibt `ok` statt `nicht_gefunden`. Das verrät den Erledigt-Zustand, verändert aber nichts.
-- [ ] BUG-4 (Low): Die Listenabfrage hat nicht den im Design versprochenen zusätzlichen Nutzerfilter.
-- [!] **Datenbank-Ebene** (Supabase-Schnittstelle direkt, anonym, Nachtragen, gefälschter Besitzer, Kaskade): NICHT GEPRÜFT. Prüfer haben keinen anon-Key. Das Skript `scripts/qa-rls-habits.mjs` muss der Nutzer ausführen. Code gelesen, ohne als bestanden zu zählen: RLS ist auf beiden Tabellen aktiv, alle Policies gelten `to authenticated` mit `auth.uid() = user_id`, für `anon` gibt es keine Policy (`habits.sql:34-56, 109-130`).
+- [x] Alle 5 Actions (`erledigungSetzen`, `gewohnheitAnlegen`, `gewohnheitBearbeiten`, `gewohnheitLoeschen`, `kontoLoeschen`) leiten ohne Cookie per 307 nach `/anmelden` um. Mit kaputtem Cookie leiten sie nach `/anmelden?grund=abgelaufen` um. Beleg: Lanes Abnahme und Sicherheit, `curl -X POST / -H "Next-Action: …"`.
+- [x] Die Sitzungsprüfung ist die erste Anweisung jeder Habit-Action (`habits.actions.ts:47`, `:56`, `:65`, `:74`). Über die öffentlichen Pfade `/datenschutz` und `/anmelden` gibt es keine Wirkung.
+- [x] Auch im erzwungenen Ausfall-Zweig wird nichts geschrieben: Die vier Habit-Actions antworten mit `dienst_nicht_erreichbar`, `kontoLoeschen` meldet einen Fehler (Lane Sicherheit). Der Test `habits.actions.test.ts` „changes nothing…“ belegt, dass keine Datenfunktion aufgerufen wird.
+- [ ] BUG-3 und BUG-4 (Low, Deferred): bestehen weiter, nicht im Diff.
+- **übernommen:** A gegen B mit zwei Sitzungen.
+- [!] **Datenbank-Ebene:** weiterhin NICHT GEPRÜFT. Dafür muss der Nutzer das Skript `scripts/qa-rls-habits.mjs` ausführen.
 
 ## Grenzfälle
 
 #### EC-1: Mehrfachklick oder zwei Tabs
-- [x] Garantie belegt:
-  - Primärschlüssel `(habit_id, completed_on)` in `habits.sql:97`.
-  - Die Action sendet den Zielzustand (`habits.schema.ts:20-23`).
-  - Next arbeitet Actions pro Tab nacheinander ab (`next/dist/client/components/app-router-instance.js:142-166`).
-- [x] Laufzeit: 2× „erledigt“ ergibt eine Zeile. Die Folge true, true, false, false, true endet auf erledigt. 40 schnelle Wechsel geben 40× 200 mit konsistentem Endzustand.
-- Hinweis, kein Bug: Bei echt gleichzeitigen Anfragen aus zwei Tabs gewinnt die zuletzt **ankommende** Anfrage. `design.md` nimmt das bewusst in Kauf.
+- [x] Garantie erneut bestätigt: Es wird der Zielzustand gesendet (`habit-list.tsx:40`). Primärschlüssel und Schema sind nicht im Diff.
+- **übernommen:** die Laufzeit-Proben.
 
 #### EC-2: Speichern schlägt fehl
-- [x] Teilausfall (Auth erreichbar, Schreiben scheitert) liefert `dienst_nicht_erreichbar` mit Toast. Belege: Unit-Test `habits.actions.test.ts`, `habit-list.tsx:39`.
-- [ ] BUG-1 (Medium): Bei echtem Verbindungsabbruch erscheint kein Toast, und der Dialog bleibt gesperrt.
-- [ ] BUG-2 (Medium): Ist Supabase nicht erreichbar, landet der Nutzer auf der Anmeldeseite („Bitte melde dich erneut an“) statt Rücksprung plus Meldung.
+- [x] **Verbindungsabbruch (BUG-1):** Alle 4 Aufrufe im Client fangen den Fehler jetzt ab, siehe BUG-1. Der Test `habit-list.test.tsx` „shows the save error when the connection drops“ ist grün; der Test ist rot auf dem alten Code.
+- [x] **Ausfall des Auth-Servers (BUG-2):** `requireUser` liefert `dienst_nicht_erreichbar` mit „Konnte nicht gespeichert werden, bitte erneut versuchen“ (`habits.actions.ts:24-26`). Das erscheint als Toast (`habit-list.tsx:41`). Im erzwungenen Ausfall-Zweig antworten alle 4 Actions zur Laufzeit so (Lane Sicherheit).
+- [!] Echter Verbindungsabbruch oder echter Supabase-Ausfall zur Laufzeit: NICHT GEPRÜFT (von hier nicht provozierbar, kein Browser).
 
 #### EC-3: Liste lässt sich nicht laden
-- [x] Der Fehlerpfad ist gebaut: Seitenkopf ohne Zähler plus Hinweisbox mit „Erneut versuchen“ (`page.tsx:16-22`, `habits-error.tsx`, Unit-Test `habits.data.test.ts`).
-- [ ] BUG-2 (Medium, gleiche Ursache): Fällt Supabase ganz aus, leiten Proxy und Layout vorher zur Anmeldung um. Die Hinweisbox erscheint nie.
-- [!] Laufzeit: Ein Ladefehler bei funktionierender Anmeldung ist von hier nicht auslösbar.
+- [x] Ladefehler bei funktionierender Anmeldung: `page.tsx:16-22` ist unverändert.
+- [x] Ausfall des Auth-Servers: Statt zur Anmeldung umzuleiten, zeigt die App jetzt die Kopfzeile mit dem Hinweis „Der Dienst ist gerade nicht erreichbar“ und „Erneut versuchen“. Beleg: Lane Sicherheit, `GET /` mit erzwingendem Cookie gibt 200 mit diesem Text; `layout.tsx:21`, `service-unavailable.tsx`.
+- [ ] BUG-10 (Low, neu): Dabei fehlt der von EC-3 verlangte Seitenkopf.
 
 #### EC-4: Gleichzeitig die 20. anlegen
-- [x] Laufzeit: Bei 19 Gewohnheiten 4 parallele Anlagen → 1× `ok`, 3× `obergrenze_erreicht`, Endstand 20 (Lane Abnahme). Bei 18 Gewohnheiten: 2× `ok`, 2× abgelehnt, Endstand 20 (Lane Sicherheit).
-- [x] Garantie: Der Trigger `enforce_habit_limit` sperrt das Profil (`for update`) und lehnt mit `HT001` ab (`habits.sql:65-86`). Das Profil existiert immer (Trigger aus PROJ-1, keine Delete-Policy).
-- [!] Möglicher Seitenkanal: Der Trigger könnte bei einer gefälschten fremden `user_id` vor der RLS-Prüfung zählen. NICHT GEPRÜFT, Skript-Prüfung `limit_no_foreign_oracle`.
+- [x] Der Formular-Zweig ist erhalten. **übernommen:** Garantie (Trigger mit Zeilensperre) und Laufzeit, die Migration ist nicht im Diff.
 
 #### EC-5: In einem anderen Tab gelöscht
-- [x] Nach dem Löschen geben Abhaken, Zurücknehmen, Bearbeiten und erneutes Löschen alle `nicht_gefunden` mit „Diese Gewohnheit gibt es nicht mehr“. Es wird nichts angelegt. Die Antwort enthält den neu aufgebauten Baum (`revalidatePath`). Beleg: Lane Abnahme.
+- [x] `nicht_gefunden` erscheint im Formular als Toast und schließt den Dialog (`habit-form-dialog.tsx:80-82`). Der Test `habit-list.test.tsx` „shows the message the server returned“ ist grün.
+- **übernommen:** die Laufzeit mit Sitzung.
 
-#### EC-6: Über Mitternacht
-- [x] Garantie: Den Tag setzt die Datenbank (`habits.sql:94`), und RLS erlaubt Anlegen und Löschen nur für heute (`:116-130`). Ein mitgeschickter Tag wird ignoriert (Laufzeit, Lane Sicherheit). Die Seite berechnet „heute“ pro Anfrage (`page.tsx:13`).
-- [x] Unit-Tests für 23:59 gegenüber 00:01 Berlin.
-- [!] Ein echter Mitternachtswechsel ist zeitabhängig und nicht auslösbar.
-
-#### EC-7: Mitten in der Woche angelegt
-- [x] Laufzeit: Eine am Sonntag angelegte Gewohnheit zeigt Mo–Sa „ohne Wertung“. Unit-Tests decken die Tage vor dem Anlegen und die Streak über die Wochengrenze ab.
+#### EC-6: Über Mitternacht · EC-7: Mitten in der Woche angelegt
+- **übernommen.** Nicht im Diff.
 
 #### EC-8: Leerzeichen am Rand, doppelte Namen
-- [x] `"  Lesen  "` wird als „Lesen“ gespeichert. Ein zweites „Lesen“ ist erlaubt. Tabs und NBSP am Rand werden ebenfalls entfernt. Beleg: Lane Abnahme, `habits.schema.ts:9`, DB-CHECK `habits.sql:21`.
-
-#### Zusätzliche Grenzfälle
-- [ ] BUG-5 (Low): Ein unsichtbarer Name (U+200B) wird angenommen.
-- [ ] BUG-7 (Low): Der Zeichenzähler im Dialog zählt UTF-16-Einheiten, die Prüfung zählt Zeichen. 30 Emoji werden angenommen, der Zähler zeigt aber „60/50“.
-- [x] Zusatzfelder (`user_id`, `id`, `created_at`, `completed_on`) werden verworfen. Besitzer und Tag kommen aus der Datenbank. Beleg: Lane Sicherheit.
+- [x] `habits.schema.ts` ist nicht im Diff, `safeParse` steht in jeder Action. Unit-Test grün.
 
 ## Sicherheit
 
-_Controls: SEC-01, SEC-02, SEC-03, SEC-05, SEC-06, SEC-08. SEC-04 entfällt, weil PROJ-3 keine Zugangsdaten prüft. SEC-07 entfällt, weil es keine Modell-Integration gibt._
+_Controls: SEC-01, SEC-02, SEC-03, SEC-05, SEC-06, SEC-08. SEC-04 ist nicht berührt (keine Datei mit Zugangsdaten im Diff), SEC-07 entfällt._
 
-- [x] **Authentifizierung:** Ohne Sitzung leiten `/` und alle Actions per 307 nach `/anmelden` um. Über öffentliche Routen gibt es `{}` ohne Wirkung (`src/proxy.ts`, `habits.actions.ts:17-20`).
-- [x] **Autorisierung auf App-Ebene:** Fremde IDs geben `nicht_gefunden`, fremde Daten bleiben unverändert. Siehe AC-11, mit BUG-3 und BUG-4 als Lows.
-- [!] **Autorisierung auf Datenbank-Ebene:** NICHT GEPRÜFT. Das Skript `scripts/qa-rls-habits.mjs` steht bereit (26 Prüfungen).
-- [x] **XSS:** `<script>` und `<img onerror>` in Namen werden escaped gerendert. `dangerouslySetInnerHTML` kommt 0× vor. Beleg: Lane Sicherheit.
-- [x] **SQL-Injection:** Eine SQL-Nutzlast im Namen wird als Text gespeichert. `' or 1=1--` als ID gibt `ungueltige_eingabe`. Es gibt nur den Query-Builder.
-- [x] **Server-Validierung:** Jede Action prüft mit `safeParse`. 9 manipulierte Eingaben wurden alle abgelehnt.
-- [x] **CSRF:** Ein fremder `Origin` gibt 500 „Invalid Server Actions request.“, nichts wird geändert.
-- [!] **Rate Limiting der Habit-Actions:** nicht umgesetzt (optional für das MVP). 40 schnelle Anfragen gaben 40× 200. Begrenzt ist nur die Anzahl (20).
-- [x] **Brute Force, Enumeration, Massen-Registrierung:** nicht anwendbar, PROJ-3 hat keinen Pfad mit Zugangsdaten. Die einzige `[user]`-Aufgabe (T5) ist abgehakt und liegt auf keinem solchen Pfad.
-- [x] **Geheimnisse im Bundle:** 24 Chunks und `.next/static` enthalten 0 Treffer für Server-Schlüssel und auch keinen anon-Key. `git log --all -p` enthält keine echten Werte.
-- [x] **Sensible Daten in Antworten:** Dashboard und Action-Antworten enthalten 0× E-Mail, `user_id`, Tokens oder Zeitstempel. Die Props sind nur `id`, `name`, `isOutdoor`, `createdOn`, `completedDays`.
-- [x] **Keine Daten in der URL:** Das Formular nutzt `method="post"` mit `handleSubmit` (`habit-form-dialog.tsx`).
-- [x] **Header:** `X-Frame-Options`, `frame-ancestors 'none'`, `nosniff`, `Referrer-Policy`, HSTS auf `/` und auf den Action-Antworten.
+- [x] **Authentifizierung:** Ohne Cookie, mit kaputtem Cookie und mit plausiblem, aber gefälschtem Token führen `/`, `/einstellungen` und alle Actions per 307 zur Anmeldung (Lanes Sicherheit und Regression). Mit abgelaufenem Token wird das Cookie zusätzlich gelöscht (`Max-Age=0`).
+- [x] **Fail-closed im Ausfall-Zweig:** Den Ausfall-Zweig kann ein Client erzwingen (BUG-9). Selbst dann gibt es weder sichtbare Inhalte noch fremde Daten noch Schreibvorgänge. Die Habit-Actions antworten mit `dienst_nicht_erreichbar`, `kontoLoeschen` löscht nichts. Auch der Weg über öffentliche Pfade an der Torwache vorbei bleibt wirkungslos. Belege: `habits.actions.ts:21-28`, `auth.actions.ts:93`, `layout.tsx:22`.
+- [x] **Proxy und Layout stimmen überein:** Jede Kombination endet in einer Umleitung oder im Ausfall-Hinweis, nie im Inhalt.
+  - Neuer QA-Unit-Test `src/lib/supabase/proxy.test.ts` belegt die Einordnung: Netzfehler oder 5xx gilt als „nicht erreichbar“, fehlende Sitzung oder ein 403-Token als „abgemeldet“, und einen Nutzer zusammen mit einem Fehler gibt es nie.
+- [ ] BUG-8 (Low, neu): Die Inhaltssperre sitzt nur im Layout. Die Seiten laufen trotzdem und werden mit ausgeliefert.
+- [ ] BUG-9 (Low, neu): Jede Exception gilt als Ausfall, deshalb lässt sich der Ausfall-Zweig per Cookie erzwingen.
+- [x] **Geheimnisse:** `.next/static` enthält 0 Treffer für Server-Schlüssel. In den geänderten Client-Komponenten kommt `process.env` 0-mal vor. `git log 340a645..HEAD -p` enthält keine Tokens.
+- [x] **Keine Leaks auf der Ausfall-Seite:** 0 Treffer für `TypeError`, `stack`, `access_token` und `supabase.co`. Die Seite sendet `Cache-Control: no-store` und kein `Set-Cookie`.
+- [x] **Header (SEC-06)** auf der Ausfall-Antwort: `X-Frame-Options: DENY`, `frame-ancestors 'none'`, `nosniff`, `Referrer-Policy` und HSTS sind gesetzt.
+- [x] **Server-Validierung (SEC-02):** `safeParse` steht weiter in allen 4 Habit-Actions.
+- [x] **Keine Daten in der URL (SEC-05):** Der Diff ändert kein Formular-Markup.
+- **übernommen:** XSS, SQL-Injection, CSRF, sensible Daten in Antworten, Autorisierung zwischen Nutzern auf App-Ebene.
+- [!] **Datenbank-Ebene (RLS), Seitenkanal des Triggers:** NICHT GEPRÜFT (Skript beim Nutzer).
+- [!] **Rate Limiting der Habit-Actions:** nicht umgesetzt (für das MVP optional).
 
-**Zusammenfassung Sicherheit:** 11 Prüfungen belegt, 3 NICHT GEPRÜFT (Datenbank-Ebene, Rate Limiting, Seitenkanal des Triggers). Gefunden wurden 2 Lows (BUG-3, BUG-4), kein Critical, kein High.
+**Zusammenfassung Sicherheit:** In diesem Lauf 9 Prüfungen belegt, 2 NICHT GEPRÜFT (Datenbank-Ebene, Rate Limiting). 2 neue Lows (BUG-8, BUG-9), kein Critical, kein High.
 
 ## Regression (PROJ-1, Approved, es gibt keine Deployed-Features)
 
-- [x] PROJ-1-Code ist unverändert: `git diff 3156932..HEAD` auf `src/features/auth`, `src/proxy.ts`, `src/lib`, `next.config.ts` und die PROJ-1-Migrationen ist leer.
-- [x] **AC-1 bis AC-4, AC-7, AC-8, AC-11, AC-12, AC-14, AC-15, AC-18, AC-20, EC-3, EC-4, EC-6 und die Header** sind per Server Action und HTTP geprüft (Lane Regression). Besonders:
-  - AC-15: Die Kopfzeile auf `/` enthält „Einstellungen“ und „Abmelden“.
-  - AC-18: Konto löschen mit vorhandener Gewohnheit und Erledigung lief fehlerfrei durch. Das belegt die Kaskade, denn ohne sie wäre `delete from auth.users` am Fremdschlüssel gescheitert. Kontrollsweep: `grep "references auth.users" … | grep -vc "on delete cascade"` = 0.
-- [x] AC-13 (dauerhaftes Cookie) und AC-19 (Dialogtext) sind im Code bzw. per Cookie-Header belegt.
-- [!] AC-5, AC-10, EC-1 und die Neuregistrierung aus AC-22: NICHT GEPRÜFT, das Registrierungs-Kontingent war aufgebraucht.
-- [!] AC-6, AC-16, AC-17, AC-21: NICHT GEPRÜFT, kein Datenbankzugriff. Der Code ist unverändert.
-- [!] AC-9: NICHT GEPRÜFT, die gemeinsame Anmeldebremse sollte nicht ausgelöst werden.
-- [!] EC-2, EC-5: Ausfall bzw. Fehler sind nicht provozierbar.
-- [x] **Suite:** 98 von 98 bestanden, inklusive der PROJ-1-Tests.
+- [x] **AC-11 (Anmelde-Umleitung):** `/`, `/einstellungen` und `/gibtsnicht` ohne Cookie geben 307 nach `/anmelden`.
+- [x] **EC-3 / EC-6 (abgelaufene Sitzung):** Ein Cookie mit fremder Ref, aufgeteilte Cookies, ein gefälschtes JWT (6 Läufe) und ein abgelaufenes Token (über 10 Läufe) führen alle zu `/anmelden?grund=abgelaufen`. Die Ausfall-Abzweigung hat in keinem dieser Läufe gegriffen. Ein fremdes Cookie (`theme=dark`) führt ohne `grund` zur Anmeldung.
+- [x] **AC-20 (Datenschutz öffentlich):** 200 ohne Cookie, mit gefälschtem und mit abgelaufenem Cookie.
+- [x] **AC-18 (Konto löschen):** Der Test ist grün. Die Weiterleitung nach dem Erfolg geht durch den neuen `catch`, denn `unstable_rethrow` lässt Router-Fehler durch (`server-action-reducer.js:258,268`). `/anmelden?grund=geloescht` zeigt „Dein Konto wurde gelöscht.“
+- [x] **EC-5 (Löschen schlägt fehl):** Die Tests sind grün, darunter der neue Fall „Auth server unreachable“, in dem nichts gelöscht wird.
+- [x] **AC-14 (Abmelden):** `abmelden` und `logout-button.tsx` sind unverändert, `force-dynamic` ist erhalten.
+- **übernommen:** PROJ-1 AC-1 bis AC-10, AC-13, AC-15 bis AC-17, AC-19, AC-21, AC-22, EC-1, EC-2, EC-4. Formulare, Bremse und Migrationen sind nicht im Diff.
+- [!] PROJ-1 AC-12, AC-14 (Laufzeit mit Sitzung, Zurück-Taste) und AC-18 (echte Löschung): NICHT GEPRÜFT (keine Konten, kein Browser).
+- [x] **Suite:** 104 von 104 bestanden, inklusive der PROJ-1-Tests.
+- Außerhalb des PROJ-3-Diffs, aber dabei aufgefallen: **BUG-12 und BUG-13** (beide PROJ-1, Medium, Deferred).
 
 ## Unit-Tests
 
-Neue Unit-Tests hat `/qa` nicht geschrieben. Die isolierte Logik ist schon abgedeckt:
-- `habits.rules.test.ts` (16 Tests), `habits.schema.test.ts` (6), `habits.data.test.ts` (14), `habits.actions.test.ts` (11)
-- Jede dieser Dateien war im Build einmal absichtlich rot (`design.md` → Notizen aus `/build`).
-- Hooks oder weitere reine Funktionen ohne Tests gibt es in PROJ-3 nicht.
+- **Neu von `/qa`:** `src/lib/supabase/proxy.test.ts`, 4 Tests zur Einordnung der Auth-Antwort an der Torwache. Die Lücke hatte die Lane Sicherheit gefunden: Diese Logik hatte keinen eigenen Test, weil `proxy.test.ts` sie nur gemockt hat. **Red-Check:** Zuerst habe ich die Einordnung umgedreht und den Nutzer trotz Fehler zurückgegeben; dabei schlugen 3 Tests fehl. Danach habe ich den Nutzer immer auf `null` gesetzt; dabei schlug auch der vierte fehl. Anschließend habe ich den Code wiederhergestellt; 4 von 4 sind grün.
+- **Vom Build** (Red-Check laut Commit `067ae2d`): `habit-list.test.tsx` (neu), `auth.data.test.ts`, `proxy.test.ts`, `habits.actions.test.ts`, `auth.actions.test.ts`.
+- [!] **Nicht durch Unit-Tests abgedeckt:** Das Layout im Ausfall-Zweig (`(app)/layout.tsx`) ist nur durch die Laufzeit-Probe belegt.
 
 ## E2E-Tests
 
@@ -164,36 +152,41 @@ Neue Unit-Tests hat `/qa` nicht geschrieben. Die isolierte Logik ist schon abged
 
 ## Nicht geprüft in diesem Lauf
 
-- [!] **AC-11 auf Datenbank-Ebene** samt Nachtragen, gefälschtem Besitzer, Kaskade und Seitenkanal des Triggers. Der Nutzer führt dafür `node --env-file=.env.local scripts/qa-rls-habits.mjs` aus.
-  - Das Skript legt 2 Testkonten an und löscht sie wieder.
-  - **Erst ab ca. 1 Stunde nach diesem Lauf**, weil das Registrierungs-Kontingent (5 pro Stunde) durch die Lanes verbraucht ist.
-  - Die PRD verlangt diesen Nachweis als Erfolgskriterium.
-- [!] **Browser:** optimistische Anzeige (AC-8), Rücksprung und Toast (EC-2), Dialoge, Feldmeldungen, Fokus, Farben der Wochenpunkte, Responsive (375 / 768 / 1440 px), Cross-Browser. Dafür `/e2e-tests` oder ein Mensch.
-- [!] **PRD-Ziel „Registrierung bis erste abgehakte Gewohnheit unter 2 Minuten“:** einmal von Hand mit Stoppuhr messen.
-- [!] **Zeitabhängiges:** echter Mitternachtswechsel (EC-6), Ladefehler bei funktionierender Anmeldung (EC-3).
+- [!] **AC-11 auf Datenbank-Ebene** samt Seitenkanal des Triggers: Der Nutzer führt `node --env-file=.env.local scripts/qa-rls-habits.mjs` aus (legt 2 Testkonten an und löscht sie wieder). Die PRD verlangt diesen Nachweis als Erfolgskriterium.
+- [!] **Echter Supabase-Ausfall oder Verbindungsabbruch zur Laufzeit** (EC-2, EC-3, BUG-1, BUG-2): Von hier nicht provozierbar. Belegt sind sie durch Code, Unit-Tests und den per Cookie erzwungenen Ausfall-Zweig.
+- [!] **Alles, was eine echte Sitzung braucht:** In dieser Nachprüfung wurden keine Konten angelegt. Diese Punkte sind aus dem ersten Lauf übernommen, soweit der Diff sie nicht berührt.
+- [!] **Browser:** optimistische Anzeige, Rücksprung, Toasts, Dialoge, Feldmeldungen, Ausfall-Hinweis, Responsive (375 / 768 / 1440 px), Cross-Browser. Dafür `/e2e-tests` oder ein Mensch.
+- [!] **PRD-Ziel „unter 2 Minuten“:** einmal von Hand mit Stoppuhr messen.
 - [!] **Rate Limiting der Habit-Actions:** nicht umgesetzt, optional für das MVP.
+- Beobachtet, nicht bewertet: Mit abgelaufenem Token hingen 2 von etwa 20 Anfragen rund 30 s, vermutlich beim Refresh-Aufruf zu Supabase. Das Ergebnis war jeweils richtig. Die Refresh-Logik ist nicht im Diff, und ob es schon vorher so war, ist ungeprüft.
 
 ## Gefundene Bugs
 
 #### BUG-1: Verbindungsabbruch beim Speichern bleibt ohne Meldung
 - **Severity:** Medium
-- **Status:** Open
+- **Status:** Closed (Nachprüfung 2026-12-20)
 - **Class:** Server-Action-Aufrufe im Client ohne Behandlung von Transportfehlern (das `await` der Action ohne `try`/`catch`)
 - **Control / AC:** EC-2
-- **Sweep:** `grep -rnE "await (erledigungSetzen|gewohnheit[A-Za-z]+|kontoLoeschen)\(" src --include=*.tsx` → 4 Treffer:
-  - PROJ-3: `habit-list.tsx:38`, `habit-form-dialog.tsx:65`, `delete-habit-dialog.tsx:33`
-  - PROJ-1: `auth/components/delete-account-section.tsx:29`. Gleiche Klasse, aber außerhalb des PROJ-3-Vertrags.
-- **Schritte zur Reproduktion:** In den DevTools auf „Offline“ stellen und ein Kästchen anklicken. Es erscheint kein Toast „Konnte nicht gespeichert werden …“. Im Anlegen-Dialog bleibt `pending` gesetzt, und der Dialog lässt sich nicht mehr schließen (`habit-form-dialog.tsx:33`).
-- **Erwartet:** Das Kästchen springt zurück, und die Meldung erscheint.
+- **Sweep:** `grep -rnE "await (erledigungSetzen|gewohnheit[A-Za-z]+|kontoLoeschen)\(" src --include=*.tsx`
+  - Erster Lauf: 4 Treffer, alle unbehandelt.
+  - Nachprüfung: dieselben 4 Treffer, alle innerhalb von `try` mit `unstable_rethrow` im `catch`: `habit-list.tsx:39`, `habit-form-dialog.tsx:68` (mit `finally` gegen den hängenden Ladezustand), `delete-habit-dialog.tsx:35`, `delete-account-section.tsx:31`.
+- **Beleg der Schließung:** Der Test `habit-list.test.tsx` „shows the save error when the connection drops“ ist grün; auf dem alten Code ist er rot.
+- **Mechanik geprüft:** Ein Transportfehler weist das Action-Promise zurück, Weiterleitungen werden weitergeworfen (`server-action-reducer.js:88-101`, `:248-268`).
+- **Hinweis:** Dieselbe Fehlerart gibt es in PROJ-1 auch in Formularen, die ihre Action nicht selbst mit `await` aufrufen. Das ist BUG-12.
 
 #### BUG-2: Bei Ausfall von Supabase landet der Nutzer auf der Anmeldeseite
 - **Severity:** Medium
-- **Status:** Open
+- **Status:** Closed (Nachprüfung 2026-12-20)
 - **Class:** Ein Ausfall beim Prüfen der Sitzung sieht genauso aus wie „abgemeldet“
-- **Control / AC:** EC-2, EC-3 (berührt die bewusste „sicher geschlossen“-Entscheidung aus PROJ-1)
-- **Sweep:** `grep -rn "auth.getUser()" src --include=*.ts | grep -v test` → 2 Treffer: `src/features/auth/auth.data.ts:13`, `src/lib/supabase/proxy.ts:34`
-- **Schritte zur Reproduktion:** Das Supabase-Projekt pausieren oder blockieren, dann `/` öffnen oder abhaken. Ergebnis: `/anmelden?grund=abgelaufen` mit „Bitte melde dich erneut an“, statt Hinweisbox mit „Erneut versuchen“ (EC-3) bzw. Rücksprung mit Meldung (EC-2).
-- **Hinweis:** Die Behebung ändert die Sitzungsprüfung von PROJ-1. „Sicher geschlossen“ bleibt erhalten: Bei einem Ausfall gibt es keinen Zugang, nur die Meldung „Dienst nicht erreichbar“ statt der Anmeldeseite. **Der Nutzer hat dieser Änderung am 2026-12-20 zugestimmt (SEC-08).**
+- **Control / AC:** EC-2, EC-3
+- **Sweep:** `grep -rn "auth.getUser()" src --include=*.ts | grep -v test`
+  - Nachprüfung: 2 Treffer, beide unterscheiden jetzt den Ausfall von der Abmeldung: `auth.data.ts:19` und `lib/supabase/proxy.ts:38`.
+  - `grep -rn getCurrentUser src` liefert 0 Treffer.
+- **Beleg der Schließung:**
+  - Ein gefälschtes oder abgelaufenes Cookie leitet weiterhin zur Anmeldung um.
+  - Der Ausfall-Zweig zeigt den Hinweis statt der Anmeldeseite und schreibt nichts.
+  - Tests: `proxy.test.ts`, `auth.data.test.ts`, `habits.actions.test.ts`, `auth.actions.test.ts` und der neue QA-Test `lib/supabase/proxy.test.ts`.
+- **Hinweis:** Die Änderung an der PROJ-1-Sitzungsprüfung hat der Nutzer am 2026-12-20 freigegeben (SEC-08). Neue Lows aus diesem Fix: BUG-8, BUG-9, BUG-10.
 
 #### BUG-3: Abhaken einer fremden, heute erledigten Gewohnheit antwortet „ok“
 - **Severity:** Low
@@ -205,7 +198,7 @@ Neue Unit-Tests hat `/qa` nicht geschrieben. Die isolierte Logik ist schon abged
   1. B hakt Gewohnheit X heute ab.
   2. A ruft `erledigungSetzen {"habitId":"<X>","erledigt":true}` auf. Antwort `ok`.
   3. Ist X offen oder gibt es die ID nicht, kommt `nicht_gefunden`.
-- **Einordnung:** Es wird nichts verändert. Für den Angriff braucht man Bs UUID, und die wird nirgends ausgeliefert. Die Lane Abnahme stufte das als Medium ein, die Lane Sicherheit als Low. Übernommen ist Low, weil es ohne fremde UUID nicht auslösbar ist.
+- **Einordnung:** Es wird nichts verändert. Für den Angriff braucht man Bs UUID, und die wird nirgends ausgeliefert.
 
 #### BUG-4: Listenabfrage ohne den im Design versprochenen Nutzerfilter
 - **Severity:** Low
@@ -220,17 +213,15 @@ Neue Unit-Tests hat `/qa` nicht geschrieben. Die isolierte Logik ist schon abged
 - **Status:** Deferred
 - **Class:** Die Prüfung „nicht leer“ kennt nur Leerraum, keine unsichtbaren Formatzeichen (Unicode Cf, z. B. U+200B)
 - **Control / AC:** SEC-02, AC-4
-- **Sweep:** `grep -rn "\.trim()" src --include=*.schema.ts` → 2 Treffer. Davon betrifft 1 einen Namen: `habits.schema.ts:9`. Der zweite ist die E-Mail in `auth.schema.ts:10`, die der E-Mail-Validator ohnehin absichert.
-- **Schritte zur Reproduktion:** `gewohnheitAnlegen {"name":"\u200b","isOutdoor":false}` → `ok`. Es entsteht eine Zeile mit unsichtbarem Namen.
+- **Sweep:** `grep -rn "\.trim()" src --include=*.schema.ts` → 2 Treffer, davon betrifft 1 einen Namen (`habits.schema.ts:9`)
+- **Schritte zur Reproduktion:** `gewohnheitAnlegen {"name":"\u200b","isOutdoor":false}` → `ok`.
 
 #### BUG-6: Name im Löschdialog in „…“ statt ‚…‘
 - **Severity:** Low
 - **Status:** Deferred
 - **Class:** Name im UI-Text mit „…“ statt der in Spec und Design festgelegten ‚…‘ zitiert
 - **Control / AC:** AC-7
-- **Sweep:** `grep -rnE "„(\{|\\$\{)" src --include=*.tsx` → 3 Treffer:
-  - `delete-habit-dialog.tsx:45` (Dialogtext, von der Spec gefordert)
-  - `habit-row.tsx:28` und `:48` (Bedienhilfe-Namen; das Design schreibt dort ebenfalls ‚…‘)
+- **Sweep:** `grep -rnE "„(\{|\\$\{)" src --include=*.tsx` → 3 Treffer: `delete-habit-dialog.tsx` (Dialogtext) und 2 Bedienhilfe-Namen in `habit-row.tsx`
 - **Schritte zur Reproduktion:** Den Löschdialog öffnen. Dort steht „Lesen“ statt ‚Lesen‘.
 
 #### BUG-7: Zeichenzähler und Prüfung zählen unterschiedlich
@@ -241,10 +232,70 @@ Neue Unit-Tests hat `/qa` nicht geschrieben. Die isolierte Logik ist schon abged
 - **Sweep:** `grep -rnE "trim\(\)\.length" src --include=*.tsx` → 1 Treffer (`habit-form-dialog.tsx`)
 - **Schritte zur Reproduktion:** 30 Emoji eingeben. Der Zähler zeigt „60/50“, das Speichern funktioniert trotzdem.
 
+#### BUG-8: Inhaltssperre bei Ausfall nur im Layout, die Seiten laufen trotzdem
+- **Severity:** Low
+- **Status:** Deferred (neu in der Nachprüfung)
+- **Class:** Die Zugriffsentscheidung fällt nur im Layout. Seiten-Segmente rendern in Next.js parallel und werden unabhängig davon serialisiert.
+- **Control / AC:** SEC-03, `design.md` (Notiz BUG-2: „keinen geschützten Inhalt“)
+- **Sweep:** `grep -L "getSessionState" "src/app/(app)/page.tsx" "src/app/(app)/einstellungen/page.tsx"` → 2 Treffer. Daten lädt nur `src/app/(app)/page.tsx`.
+- **Schritte zur Reproduktion:** Das erzwingende Cookie aus BUG-9 setzen und `curl -s -b "<cookie>" http://localhost:3000/einstellungen | grep -o 'Zurück\|DeleteAccountSection'` ausführen. Beides steht im RSC-Payload, obwohl der Bildschirm nur den Hinweis zeigt.
+- **Einordnung:** Daten anderer Nutzer gelangen nicht hinein, die Abfrage läuft unter RLS mit dem eigenen Cookie. Bei einem echten Teilausfall (Login-Server 5xx, Datenbank erreichbar) und einem noch gültigen Token könnten aber die **eigenen** Gewohnheiten unsichtbar im Payload stehen. Das ist nicht nachgestellt, sondern aus dem Next-Quellcode abgeleitet (`create-component-tree.js:360-435`).
+
+#### BUG-9: Ausfall-Zweig per manipuliertem Cookie erzwingbar
+- **Severity:** Low
+- **Status:** Deferred (neu in der Nachprüfung)
+- **Class:** Jede Exception beim Lesen der Sitzung gilt pauschal als Ausfall des Auth-Servers, auch wenn der Client sie mit seinem Cookie selbst auslöst
+- **Control / AC:** SEC-03, SEC-02, EC-3
+- **Sweep:** `grep -rnE -A2 "catch \{" src/lib/supabase/proxy.ts src/features/auth/auth.data.ts | grep -E "unreachable = true|status: 'nicht_erreichbar'"` → 2 Treffer (`lib/supabase/proxy.ts:43`, `auth.data.ts:23`)
+- **Schritte zur Reproduktion:**
+  ```
+  N=sb-<projekt-ref>-auth-token
+  V="base64-$(printf '%s' '{"access_token":"x","refresh_token":"y","expires_at":9999999999,"user":"x"}' | base64 -w0 | tr '+/' '-_' | tr -d '=')"
+  curl -i -b "$N=$V" http://localhost:3000/
+  ```
+  Ergebnis: 200 mit „Der Dienst ist gerade nicht erreichbar“ statt 307 nach `/anmelden?grund=abgelaufen`.
+- **Einordnung:** Kein Zugriff, keine Daten, Schreibaufrufe werden abgelehnt. Wer ein beschädigtes Cookie hat, sieht aber dauerhaft den Ausfall-Hinweis statt der Anmeldeseite. Heraus kommt man über „Abmelden“ oder `/anmelden`.
+
+#### BUG-10: Bei Ausfall des Auth-Servers fehlt der Seitenkopf
+- **Severity:** Low
+- **Status:** Deferred (neu in der Nachprüfung)
+- **Class:** Die Ausfall-Darstellung auf Layout-Ebene verdrängt die Seitenstruktur, die die Spec vorschreibt
+- **Control / AC:** EC-3 („Kopfzeile und Seitenkopf bleiben nutzbar“)
+- **Sweep:** `grep -rn "<ServiceUnavailable />" src --include=*.tsx` → 1 Treffer (`src/app/(app)/layout.tsx:21`)
+- **Schritte zur Reproduktion:** Den Auth-Server blockieren oder das Cookie aus BUG-9 setzen, dann `/` öffnen. „Heute“, das Datum und der Zähler fehlen. Statt „Deine Gewohnheiten konnten nicht geladen werden“ erscheint „Der Dienst ist gerade nicht erreichbar …“. Workaround: „Erneut versuchen“.
+
+#### BUG-11: Meldung bei Verbindungsabbruch behauptet „nichts gelöscht“
+- **Severity:** Low
+- **Status:** Deferred (neu in der Nachprüfung)
+- **Class:** Die Fehlermeldung bei einem Transportfehler behauptet ein Ergebnis auf dem Server, das der Client nicht kennen kann
+- **Control / AC:** PROJ-1 EC-5 (über BUG-1 berührt)
+- **Sweep:** `grep -rn "unstable_rethrow(error)" -A2 src --include=*.tsx` → 4 Treffer. Ausdrücklich „nichts gelöscht“ behauptet nur `delete-account-section.tsx:37` (`AUTH_MESSAGES.loeschen_fehlgeschlagen`).
+- **Schritte zur Reproduktion:** Code lesen. Kommt die Anfrage an, geht aber die Antwort verloren, ist das Konto gelöscht, obwohl „Es wurde nichts gelöscht“ erscheint. Ein erneuter Versuch führt dann zu `/anmelden?grund=abgelaufen`.
+
+#### BUG-12: Anmelden, Registrieren und Abmelden ohne Behandlung von Transportfehlern (PROJ-1)
+- **Severity:** Medium
+- **Status:** Deferred (neu in der Nachprüfung; betrifft den Vertrag von PROJ-1)
+- **Class:** Server-Action-Aufrufe im Client ohne Behandlung von Transportfehlern. Dieselbe Klasse wie BUG-1, aber über `useActionState` bzw. `action={…}` statt über ein eigenes `await`.
+- **Control / AC:** PROJ-1 EC-2
+- **Sweep:** `grep -rnE "useActionState<[^>]*>\((anmelden|registrieren)|action=\{abmelden\}" src --include=*.tsx` → 3 Treffer (`login-form.tsx:24`, `signup-form.tsx:21`, `logout-button.tsx:8`). Außerdem `find src/app -name error.tsx -o -name global-error.tsx` → 0.
+- **Schritte zur Reproduktion:** In den DevTools „Offline“ einstellen und das Anmeldeformular absenden. Es erscheint der Standard-Fehler von Next.js statt einer Meldung im Formular.
+- **Hinweis:** Das ist kein Fehler in diesem Diff. Die Behebung gehört zu `/build PROJ-1` (PROJ-1 geht dafür auf In Review zurück).
+
+#### BUG-13: Abmelden während eines Auth-Ausfalls meldet nicht ab (PROJ-1)
+- **Severity:** Medium
+- **Status:** Deferred (neu in der Nachprüfung; betrifft den Vertrag von PROJ-1)
+- **Class:** Beim Abmelden hängt das Löschen der lokalen Sitzung am Erfolg des Server-Aufrufs (`signOut` mit `scope: 'global'`)
+- **Control / AC:** PROJ-1 AC-14, SEC-03
+- **Sweep:** `grep -rn "auth.signOut(" src --include=*.ts | grep -v test` → 1 Treffer (`auth.data.ts`)
+- **Schritte zur Reproduktion:** Offline-Probe der Lane Abnahme (`signoutprobe.mjs`): `signOut` meldet `AuthRetryableFetchError`, das Session-Cookie wird nicht gelöscht. `abmelden` leitet trotzdem nach `/anmelden` um. Nach der Erholung ist der Nutzer beim nächsten Aufruf von `/` wieder angemeldet, auf einem geteilten Gerät ein Risiko.
+- **Hinweis:** Das ist kein Fehler in diesem Diff. Der BUG-2-Fix macht den Weg aber sichtbarer, denn die Kopfzeile mit „Abmelden“ erscheint jetzt gerade während eines Ausfalls. Die Behebung gehört zu `/build PROJ-1`.
+
 ## Entscheidung
 
-**Kein Critical, kein High.** Die Laufzeit-Kriterien sind über die Server Actions und das gerenderte HTML geprüft. Zwei Mediums (BUG-1, BUG-2) sind `Open`, deshalb bleibt PROJ-3 auf **In Review**.
+**Kein Critical, kein High. BUG-1 und BUG-2 sind geschlossen.** Die Laufzeit-Kriterien sind über Server Actions und gerendertes HTML geprüft: im ersten Lauf mit Sitzung, in der Nachprüfung ohne Sitzung und mit gefälschten Cookies. Die übernommenen Ergebnisse stehen. Kein Bug ist mehr `Open`.
 
-Offen und für das PRD-Erfolgskriterium nötig ist außerdem der Nachweis auf Datenbank-Ebene (Skript `qa-rls-habits.mjs`, siehe oben).
+Die Nachprüfung hat 6 neue Befunde ergeben: BUG-8 bis BUG-11 (Low) und BUG-12, BUG-13 (Medium, PROJ-1). Nach der Regel für Nachprüfungen sind sie `Deferred` und lösen keine neue Runde aus.
 
-**Entscheidung des Nutzers (2026-12-20):** Vorschlag bestätigt. BUG-1 und BUG-2 werden jetzt behoben (`Open`), BUG-3 bis BUG-7 später (`Deferred`).
+**Verdikt: bereit. PROJ-3 → Approved.** In der Breite offen bleiben die Punkte unter „Nicht geprüft“, vor allem der Nachweis auf Datenbank-Ebene (Skript `qa-rls-habits.mjs`), den die PRD als Erfolgskriterium verlangt.
+
+**Entscheidung des Nutzers (erster Lauf, 2026-12-20):** BUG-1 und BUG-2 jetzt beheben (`Open`), BUG-3 bis BUG-7 später (`Deferred`).
