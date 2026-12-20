@@ -11,7 +11,7 @@
 | Entität | Was sie darstellt | Gehört / sichtbar für |
 |---------|-------------------|-----------------------|
 | Konto (`auth.users`, von Supabase verwaltet) | E-Mail, Passwort, Login | nur der Nutzer selbst |
-| `profiles` | Ergänzung zum Konto, vor allem der Wohnort (Stadtname und Koordinaten für das Wetter) | nur der Nutzer selbst |
+| `profiles` | Ergänzung zum Konto, vor allem der freiwillige Wohnort (Anzeigename und Koordinaten der Ortsmitte für das Wetter; ganz oder gar nicht gesetzt, jederzeit entfernbar, PROJ-2) | nur der Nutzer selbst |
 | `habits` | eine tägliche Gewohnheit mit Name und Outdoor-Kennzeichen | nur der Nutzer, der sie angelegt hat |
 | `auth_throttle` (technisch, PROJ-1) | Zähler für die Login- und Registrierungsbremse: E-Mail-Adresse oder IP-Adresse mit Anzahl der Versuche, höchstens 24 Stunden alt | niemand direkt; nur Datenbankfunktionen der Bremse |
 | `habit_completions` | „Gewohnheit X wurde an Tag Y erledigt“, höchstens ein Eintrag pro Gewohnheit und Tag. Trägt den Besitzer mit, der immer der Besitzer der Gewohnheit ist | nur der Besitzer der Gewohnheit |
