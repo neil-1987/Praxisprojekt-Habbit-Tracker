@@ -32,7 +32,8 @@ export default function DatenschutzPage() {
             <strong>Deine Gewohnheiten</strong> und an welchen Tagen du sie erledigt hast.
           </li>
           <li>
-            <strong>Deinen Wohnort</strong> als Stadt mit Koordinaten, wenn du ihn für das Wetter festlegst.
+            <strong>Deinen Wohnort</strong> als Ort mit Koordinaten der Ortsmitte – freiwillig, nur wenn du ihn für das
+            Wetter festlegst. Du kannst ihn jederzeit unter <em>Einstellungen → Wohnort</em> wieder entfernen.
           </li>
         </ul>
       </section>
@@ -50,7 +51,9 @@ export default function DatenschutzPage() {
         <h2 className="text-2xl font-semibold">Bei wem</h2>
         <p>
           Alle Daten liegen bei <strong>Supabase</strong> (Datenbank und Anmeldung) auf Servern in der EU, in Frankfurt.
-          Das Wetter kommt von Open-Meteo; dorthin geht nur der Ort, nicht deine E-Mail-Adresse.
+          Das Wetter und die Ortssuche kommen von Open-Meteo. Dorthin gehen nur dein Suchbegriff bzw. die Koordinaten
+          deines Wohnorts – nicht deine E-Mail-Adresse und keine Kennung von dir. Die Anfragen stellt der Server der App,
+          nicht dein Browser.
         </p>
       </section>
 
