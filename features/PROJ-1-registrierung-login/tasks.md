@@ -9,11 +9,11 @@
 
 ## Ebene 1 — Datenbank und Grundlagen
 
-- [ ] T1 [P]  Supabase-Projektordner anlegen und Migration `profiles`: Tabelle, Profil-Trigger `handle_new_user`, RLS (nur eigenes Profil lesen/ändern)  · files: supabase/config.toml, supabase/migrations/20261220000001_profiles.sql  · → AC-6, AC-16, AC-17
-- [ ] T2 [P]  Migration Bremse: Tabelle `auth_throttle` (RLS an, keine Regel), Funktionen `throttle_check`, `throttle_record_failure`, `hook_signup_throttle`, stündlicher pg_cron-Aufräumjob  · files: supabase/migrations/20261220000002_auth_throttle.sql  · → AC-9, AC-10, AC-21
-- [ ] T3 [P]  Migration `delete_own_account` (nur das eigene Konto, nur angemeldet)  · files: supabase/migrations/20261220000003_delete_own_account.sql  · → AC-18, AC-22, EC-5
-- [ ] T4 [P]  Prüfregeln (Registrierung, Anmeldung, E-Mail normalisieren) und Ergebnis-Codes mit deutschen Meldungen, samt Tests  · files: src/features/auth/auth.schema.ts, src/features/auth/auth.schema.test.ts, src/features/auth/auth.rules.ts, src/features/auth/auth.rules.test.ts  · → AC-2, AC-3, AC-4, AC-8, EC-4
-- [ ] T5 [P]  App-weites Design: Farb-Tokens, Radius und Schrift aus `docs/design-system.md`, `lang="de"`, dunkler Modus nach System, Toast-Ausgabe  · files: src/app/globals.css, src/app/layout.tsx, src/components/theme-provider.tsx  · → AC-1, AC-7
+- [x] T1 [P]  Supabase-Projektordner anlegen und Migration `profiles`: Tabelle, Profil-Trigger `handle_new_user`, RLS (nur eigenes Profil lesen/ändern)  · files: supabase/config.jsonc (CLI erzeugt .jsonc statt .toml), supabase/migrations/20261220000001_profiles.sql  · → AC-6, AC-16, AC-17
+- [x] T2 [P]  Migration Bremse: Tabelle `auth_throttle` (RLS an, keine Regel), Funktionen `throttle_check`, `throttle_record_failure`, `hook_signup_throttle`, stündlicher pg_cron-Aufräumjob  · files: supabase/migrations/20261220000002_auth_throttle.sql  · → AC-9, AC-10, AC-21
+- [x] T3 [P]  Migration `delete_own_account` (nur das eigene Konto, nur angemeldet)  · files: supabase/migrations/20261220000003_delete_own_account.sql  · → AC-18, AC-22, EC-5
+- [x] T4 [P]  Prüfregeln (Registrierung, Anmeldung, E-Mail normalisieren) und Ergebnis-Codes mit deutschen Meldungen, samt Tests  · files: src/features/auth/auth.schema.ts, src/features/auth/auth.schema.test.ts, src/features/auth/auth.rules.ts, src/features/auth/auth.rules.test.ts  · → AC-2, AC-3, AC-4, AC-8, EC-4
+- [x] T5 [P]  App-weites Design: Farb-Tokens, Radius und Schrift aus `docs/design-system.md`, `lang="de"`, dunkler Modus nach System, Toast-Ausgabe  · files: src/app/globals.css, src/app/layout.tsx, src/components/theme-provider.tsx  · → AC-1, AC-7
 - [ ] T6 [user]  E-Mail-Bestätigung ausschalten  · where: Supabase → Authentication → Sign In / Providers → Email → „Confirm email“ = aus  · → AC-1
 - [ ] T7 [user]  Mindestlänge Passwort setzen  · where: Supabase → Authentication → Sign In / Providers → Email → „Minimum password length“ = 8  · → AC-2
 - [ ] T8 [user]  Migrationen in die Supabase-Datenbank übertragen (fragt nach dem Datenbank-Passwort)  · where: Terminal im Projektordner → `npx supabase db push`  · → AC-6, AC-9, AC-10, AC-16, AC-17, AC-18, AC-21

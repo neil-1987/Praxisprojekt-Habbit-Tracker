@@ -1,0 +1,74 @@
+// Pure rules: result codes, the messages shown for them, and the throttle keys.
+
+export type AuthResultCode =
+  | 'ungueltige_eingabe'
+  | 'falsche_zugangsdaten'
+  | 'email_vergeben'
+  | 'zu_viele_versuche'
+  | 'zu_viele_registrierungen'
+  | 'dienst_nicht_erreichbar'
+  | 'nicht_angemeldet'
+  | 'loeschen_fehlgeschlagen'
+
+export const AUTH_MESSAGES: Record<AuthResultCode, string> = {
+  ungueltige_eingabe: 'Bitte prüfe deine Eingaben.',
+  // AC-8: identical for unknown address and wrong password.
+  falsche_zugangsdaten: 'E-Mail oder Passwort ist falsch.',
+  email_vergeben: 'Die Registrierung ist mit dieser E-Mail-Adresse nicht möglich. Hast du schon ein Konto?',
+  zu_viele_versuche: 'Zu viele Versuche. Bitte versuche es in 15 Minuten erneut.',
+  zu_viele_registrierungen: 'Zu viele Registrierungen, bitte später erneut versuchen.',
+  dienst_nicht_erreichbar: 'Dienst gerade nicht erreichbar, bitte versuche es gleich noch einmal.',
+  nicht_angemeldet: 'Bitte melde dich erneut an.',
+  loeschen_fehlgeschlagen: 'Dein Konto konnte nicht gelöscht werden. Es wurde nichts gelöscht, bitte versuche es erneut.',
+}
+
+export type ThrottleKey = `login-konto:${string}` | `login-quelle:${string}`
+
+export function loginAccountKey(normalizedEmail: string): ThrottleKey {
+  return `login-konto:${normalizedEmail}`
+}
+
+export function loginSourceKey(ip: string): ThrottleKey {
+  return `login-quelle:${ip}`
+}
+
+/** First address in an x-forwarded-for header, or a fixed fallback for local requests. */
+export function sourceFromForwardedFor(header: string | null): string {
+  const first = header?.split(',')[0]?.trim()
+  return first ? first : 'lokal'
+}
+
+/** Minimal shape of an error coming back from Supabase Auth. */
+export type AuthErrorLike = { code?: string; status?: number; message?: string } | null | undefined
+
+/** Map a Supabase sign-up error to a result code. */
+export function signupErrorCode(error: AuthErrorLike): AuthResultCode {
+  if (!error) return 'dienst_nicht_erreichbar'
+  if (error.code === 'user_already_exists' || error.code === 'email_exists') return 'email_vergeben'
+  // The before-user-created hook answers 429; Supabase's own per-IP limit does too.
+  if (error.status === 429 || error.code === 'over_request_rate_limit') return 'zu_viele_registrierungen'
+  if (error.code === 'weak_password' || error.code === 'validation_failed') return 'ungueltige_eingabe'
+  return 'dienst_nicht_erreichbar'
+}
+
+/** Map a Supabase sign-in error to a result code. */
+export function loginErrorCode(error: AuthErrorLike): AuthResultCode {
+  if (!error) return 'dienst_nicht_erreichbar'
+  if (error.status === 429 || error.code === 'over_request_rate_limit') return 'zu_viele_versuche'
+  if (error.status !== undefined && error.status >= 500) return 'dienst_nicht_erreichbar'
+  if (error.status === undefined || error.status === 0) return 'dienst_nicht_erreichbar'
+  // invalid_credentials, email_not_confirmed, user_not_found … all look the same (AC-8).
+  return 'falsche_zugangsdaten'
+}
+
+/** Reasons the login page can show in its notice box, from ?grund=… */
+export type NoticeReason = 'geloescht' | 'abgelaufen'
+
+export const NOTICE_MESSAGES: Record<NoticeReason, string> = {
+  geloescht: 'Dein Konto wurde gelöscht.',
+  abgelaufen: 'Bitte melde dich erneut an.',
+}
+
+export function noticeReason(value: string | string[] | undefined): NoticeReason | null {
+  return value === 'geloescht' || value === 'abgelaufen' ? value : null
+}
