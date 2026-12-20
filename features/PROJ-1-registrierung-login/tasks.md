@@ -30,11 +30,11 @@
 
 ## Ebene 4 — Oberfläche
 
-- [ ] T13 [P]  Anmeldeseite mit zentrierter Karte und Hinweisbox (gelöscht / abgelaufen)  · files: src/app/(auth)/layout.tsx, src/app/(auth)/anmelden/page.tsx, src/features/auth/components/login-form.tsx, src/features/auth/components/auth-notice.tsx  · → AC-7, AC-8, AC-9, AC-12, EC-2, EC-3
-- [ ] T14 [P]  Registrierungsseite mit Feldmeldungen, Link zur Anmeldung bei vergebener E-Mail, deaktiviertem Button während des Sendens  · files: src/app/(auth)/registrieren/page.tsx, src/features/auth/components/signup-form.tsx  · → AC-1, AC-2, AC-3, AC-4, AC-5, AC-10, EC-1, EC-2
-- [ ] T15 [P]  Geschützter Bereich: Layout mit Nutzerprüfung, Platzhalter-Startseite mit Link „Einstellungen“ und Abmelden-Knopf. Die alte Startseite entfällt.  · files: src/app/(app)/layout.tsx, src/app/(app)/page.tsx, src/features/auth/components/logout-button.tsx, src/app/page.tsx (löschen)  · → AC-11, AC-14, AC-15
-- [ ] T16 [P]  Einstellungen mit Abschnitt „Konto“, Bestätigungsdialog und Fehlermeldung bei Abbruch  · files: src/app/(app)/einstellungen/page.tsx, src/features/auth/components/delete-account-section.tsx  · → AC-18, AC-19, EC-5
-- [ ] T17 [P]  Datenschutzseite (welche Daten, wozu, bei wem, Konto selbst löschen)  · files: src/app/datenschutz/page.tsx  · → AC-20
+- [x] T13 [P]  Anmeldeseite mit zentrierter Karte und Hinweisbox (gelöscht / abgelaufen)  · files: src/app/(auth)/layout.tsx, src/app/(auth)/anmelden/page.tsx, src/features/auth/components/login-form.tsx, src/features/auth/components/auth-notice.tsx  · → AC-7, AC-8, AC-9, AC-12, EC-2, EC-3
+- [x] T14 [P]  Registrierungsseite mit Feldmeldungen, Link zur Anmeldung bei vergebener E-Mail, deaktiviertem Button während des Sendens  · files: src/app/(auth)/registrieren/page.tsx, src/features/auth/components/signup-form.tsx  · → AC-1, AC-2, AC-3, AC-4, AC-5, AC-10, EC-1, EC-2
+- [x] T15 [P]  Geschützter Bereich: Layout mit Nutzerprüfung, Platzhalter-Startseite mit Link „Einstellungen“ und Abmelden-Knopf. Die alte Startseite entfällt.  · files: src/app/(app)/layout.tsx, src/app/(app)/page.tsx, src/features/auth/components/logout-button.tsx, src/app/page.tsx (löschen)  · → AC-11, AC-14, AC-15
+- [x] T16 [P]  Einstellungen mit Abschnitt „Konto“, Bestätigungsdialog und Fehlermeldung bei Abbruch  · files: src/app/(app)/einstellungen/page.tsx, src/features/auth/components/delete-account-section.tsx  · → AC-18, AC-19, EC-5
+- [x] T17 [P]  Datenschutzseite (welche Daten, wozu, bei wem, Konto selbst löschen)  · files: src/app/datenschutz/page.tsx  · → AC-20
 
 ## Parallelisierung
 

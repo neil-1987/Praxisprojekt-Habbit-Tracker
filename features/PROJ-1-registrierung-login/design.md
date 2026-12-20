@@ -216,3 +216,10 @@ Bewusst **nicht** eingestellt: CAPTCHA (Produktentscheidung, siehe `spec.md`) un
 ## Open Questions
 
 - [ ] keine
+
+## Notizen aus `/build`
+
+- **`supabase/config.jsonc` statt `config.toml`:** Die aktuelle Supabase-CLI legt die Konfiguration als `.jsonc` an. Es gibt keinen lokalen Stack (Strategie `single`), die Datei wird nur für `supabase db push` gebraucht.
+- **Zusätzliche Funktion `throttle_reset_own`:** Setzt nach erfolgreicher Anmeldung den Zähler „login-konto“ zurück, wie unter *Grenzwerte* beschrieben. Sie ist nur für angemeldete Nutzer aufrufbar und nur für die eigene E-Mail. So kann niemand die Sperre eines fremden Kontos aufheben.
+- **Hinweis „abgelaufen“:** Die Torwache hängt `?grund=abgelaufen` nur an, wenn die Anfrage noch Supabase-Cookies (`sb-…`) trug. Ein Besucher, der nie angemeldet war, sieht keinen Hinweis.
+- **Gebaut ohne Sub-Agenten:** Die `[P]`-Aufgaben liefen nacheinander in einem Kontext. Ebenen, Dateigrenzen und Prüfungen sind dieselben wie geplant.
