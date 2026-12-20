@@ -193,7 +193,7 @@ Neue Unit-Tests hat `/qa` nicht geschrieben. Die isolierte Logik ist schon abged
 - **Control / AC:** EC-2, EC-3 (berührt die bewusste „sicher geschlossen“-Entscheidung aus PROJ-1)
 - **Sweep:** `grep -rn "auth.getUser()" src --include=*.ts | grep -v test` → 2 Treffer: `src/features/auth/auth.data.ts:13`, `src/lib/supabase/proxy.ts:34`
 - **Schritte zur Reproduktion:** Das Supabase-Projekt pausieren oder blockieren, dann `/` öffnen oder abhaken. Ergebnis: `/anmelden?grund=abgelaufen` mit „Bitte melde dich erneut an“, statt Hinweisbox mit „Erneut versuchen“ (EC-3) bzw. Rücksprung mit Meldung (EC-2).
-- **Hinweis:** Die Behebung ändert die Sitzungsprüfung von PROJ-1. Nach SEC-08 braucht das deine ausdrückliche Zustimmung. „Sicher geschlossen“ muss erhalten bleiben: Bei einem Ausfall darf es keinen Zugang geben, nur eine ehrliche Meldung.
+- **Hinweis:** Die Behebung ändert die Sitzungsprüfung von PROJ-1. „Sicher geschlossen“ bleibt erhalten: Bei einem Ausfall gibt es keinen Zugang, nur die Meldung „Dienst nicht erreichbar“ statt der Anmeldeseite. **Der Nutzer hat dieser Änderung am 2026-12-20 zugestimmt (SEC-08).**
 
 #### BUG-3: Abhaken einer fremden, heute erledigten Gewohnheit antwortet „ok“
 - **Severity:** Low
@@ -246,3 +246,5 @@ Neue Unit-Tests hat `/qa` nicht geschrieben. Die isolierte Logik ist schon abged
 **Kein Critical, kein High.** Die Laufzeit-Kriterien sind über die Server Actions und das gerenderte HTML geprüft. Zwei Mediums (BUG-1, BUG-2) sind `Open`, deshalb bleibt PROJ-3 auf **In Review**.
 
 Offen und für das PRD-Erfolgskriterium nötig ist außerdem der Nachweis auf Datenbank-Ebene (Skript `qa-rls-habits.mjs`, siehe oben).
+
+**Entscheidung des Nutzers (2026-12-20):** Vorschlag bestätigt. BUG-1 und BUG-2 werden jetzt behoben (`Open`), BUG-3 bis BUG-7 später (`Deferred`).
