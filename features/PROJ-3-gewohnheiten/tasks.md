@@ -13,7 +13,7 @@
 - [x] T2 [P]  Prüfregeln: Name getrimmt 1–50 mit deutschen Meldungen, Draußen, UUIDs, Zielzustand „erledigt“, samt Tests  · files: src/features/habits/habits.schema.ts, src/features/habits/habits.schema.test.ts  · → AC-3, AC-4, EC-8
 - [x] T3 [P]  Rechenregeln (Zeit als Eingabe): heute in Europe/Berlin, Streak, Wochenreihe Mo–So mit Zuständen und „x/7“, „x von y noch offen“, Ergebnis-Codes mit deutschen Meldungen, samt Tests (Tageswechsel, Wochengrenze, Zeitumstellung, Anlegen mitten in der Woche)  · files: src/features/habits/habits.rules.ts, src/features/habits/habits.rules.test.ts  · → AC-1, AC-9, AC-10, EC-6, EC-7
 - [x] T4 [P]  Kopfzeile des App-Rahmens (Logo → „/“, „Einstellungen“, Abmelden-Knopf aus PROJ-1) im geschützten Layout  · files: src/app/(app)/_components/app-header.tsx, src/app/(app)/layout.tsx  · → AC-1
-- [ ] T5 [user]  Migration in die Supabase-Datenbank übertragen (erst nach T1, fragt nach dem Datenbank-Passwort)  · where: Terminal im Projektordner → `npx supabase db push --remote`  · → AC-3, AC-5, AC-7, AC-8, AC-11, EC-1, EC-4, EC-6
+- [x] T5 [user]  Migration in die Supabase-Datenbank übertragen (erst nach T1, fragt nach dem Datenbank-Passwort)  · where: Terminal im Projektordner → `npx supabase db push --remote`  · → AC-3, AC-5, AC-7, AC-8, AC-11, EC-1, EC-4, EC-6
 
 ## Ebene 2 — Datenzugriff
 
