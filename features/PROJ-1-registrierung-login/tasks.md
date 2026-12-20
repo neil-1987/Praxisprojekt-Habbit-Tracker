@@ -21,8 +21,8 @@
 
 ## Ebene 2 — Server-Grundlagen
 
-- [ ] T10 [P]  Torwache und Sitzungs-Auffrischung: geschützte Pfade → `/anmelden`, Auth-Seiten mit Nutzer → `/`, `/datenschutz` immer frei  · files: src/lib/supabase/proxy.ts, src/proxy.ts  · → AC-11, AC-12, AC-13, EC-3, EC-6
-- [ ] T11 [P]  Datenzugriff (`server-only`): aktueller Nutzer beim Auth-Server, Bremse prüfen/zählen/zurücksetzen, eigenes Konto löschen, Netzwerkfehler → `dienst_nicht_erreichbar`, samt Tests  · files: src/features/auth/auth.data.ts, src/features/auth/auth.data.test.ts  · → AC-9, AC-18, EC-2, EC-3
+- [x] T10 [P]  Torwache und Sitzungs-Auffrischung: geschützte Pfade → `/anmelden`, Auth-Seiten mit Nutzer → `/`, `/datenschutz` immer frei  · files: src/lib/supabase/proxy.ts, src/proxy.ts  · → AC-11, AC-12, AC-13, EC-3, EC-6
+- [x] T11 [P]  Datenzugriff (`server-only`): aktueller Nutzer beim Auth-Server, Bremse prüfen/zählen/zurücksetzen, eigenes Konto löschen, Netzwerkfehler → `dienst_nicht_erreichbar`, samt Tests  · files: src/features/auth/auth.data.ts, src/features/auth/auth.data.test.ts  · → AC-9, AC-18, EC-2, EC-3
 
 ## Ebene 3 — Server Actions
 
