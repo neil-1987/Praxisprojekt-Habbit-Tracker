@@ -25,10 +25,10 @@
 
 ## Ebene 4 — Bausteine der Oberfläche
 
-- [ ] T8 [P]  Wochenreihe: 7 Punkte Mo–So mit Zuständen, Bedienhilfe-Texte, „x/7 diese Woche“, nicht anklickbar  · files: src/features/habits/components/week-row.tsx  · → AC-10, EC-7
-- [ ] T9 [P]  Dialog Anlegen/Bearbeiten: Name mit Zähler und Feldmeldung, Schalter „Draußen“, Formular-Meldungen (Obergrenze, gibt es nicht mehr, Dienst nicht erreichbar), Toasts  · files: src/features/habits/components/habit-form-dialog.tsx  · → AC-3, AC-4, AC-6, EC-4, EC-5, EC-8
-- [ ] T10 [P]  Dialog Löschen bestätigen mit Name, „Abbrechen“ / „Löschen“, Toast „Gewohnheit gelöscht“  · files: src/features/habits/components/delete-habit-dialog.tsx  · → AC-7, EC-5
-- [ ] T11 [P]  Leerzustand („Erste Gewohnheit anlegen“) und Fehlerzustand (Alert + „Erneut versuchen“)  · files: src/features/habits/components/habits-empty.tsx, src/features/habits/components/habits-error.tsx  · → AC-2, EC-3
+- [x] T8 [P]  Wochenreihe: 7 Punkte Mo–So mit Zuständen, Bedienhilfe-Texte, „x/7 diese Woche“, nicht anklickbar  · files: src/features/habits/components/week-row.tsx  · → AC-10, EC-7
+- [x] T9 [P]  Dialog Anlegen/Bearbeiten: Name mit Zähler und Feldmeldung, Schalter „Draußen“, Formular-Meldungen (Obergrenze, gibt es nicht mehr, Dienst nicht erreichbar), Toasts  · files: src/features/habits/components/habit-form-dialog.tsx  · → AC-3, AC-4, AC-6, EC-4, EC-5, EC-8
+- [x] T10 [P]  Dialog Löschen bestätigen mit Name, „Abbrechen“ / „Löschen“, Toast „Gewohnheit gelöscht“  · files: src/features/habits/components/delete-habit-dialog.tsx  · → AC-7, EC-5
+- [x] T11 [P]  Leerzustand („Erste Gewohnheit anlegen“) und Fehlerzustand (Alert + „Erneut versuchen“)  · files: src/features/habits/components/habits-empty.tsx, src/features/habits/components/habits-error.tsx  · → AC-2, EC-3
 
 ## Ebene 5 — Dashboard zusammensetzen
 
